@@ -8,6 +8,7 @@ This directory is the versioned observability configuration for BoletoPaymentLab
 - `grafana/dashboards/application-overview.json` - application health and runtime dashboard.
 - `grafana/dashboards/business-metrics.json` - boleto and Outbox business dashboard.
 - `grafana/dashboards/kafka-outbox.json` - Outbox backlog and application Kafka consumer dashboard.
+- `grafana/dashboards/keycloak-overview.json` - Keycloak scrape status and token endpoint traffic, latency, and errors.
 - `grafana/dashboards/postgres-overview.json` - PostgreSQL connectivity, sessions, cache configuration, lock waits, and open transactions.
 - `alloy/config.alloy` - the existing Grafana Alloy scrape and remote-write configuration.
 - `alloy/traces.alloy` - the optional OTLP pipeline for Jaeger and Tempo.
@@ -16,6 +17,7 @@ This directory is the versioned observability configuration for BoletoPaymentLab
 The dashboards use the Grafana variable `$datasource`. The application,
 business, and Kafka dashboards query `job="boleto-payment-lab"`. The PostgreSQL dashboard
 queries `job="integrations/db-o11y"` and filters activity to `datname="boleto_lab"`.
+The Keycloak dashboard queries `job="keycloak"`.
 See [Database Observability](database/README.md) for the Alloy configuration.
 
 ## Import dashboards into Grafana Cloud
@@ -26,12 +28,14 @@ See [Database Observability](database/README.md) for the Alloy configuration.
 4. Upload `grafana/dashboards/application-overview.json`.
 5. At import time, map the `$datasource` variable to the Prometheus data source.
 6. Repeat for `grafana/dashboards/business-metrics.json`,
-   `grafana/dashboards/kafka-outbox.json`, and
+   `grafana/dashboards/kafka-outbox.json`,
+   `grafana/dashboards/keycloak-overview.json`, and
    `grafana/dashboards/postgres-overview.json`.
 7. Verify the dashboards use the stable UIDs:
    - `bpl-app-overview`
    - `bpl-business-metrics`
    - `bpl-kafka-outbox`
+   - `bpl-keycloak-overview`
    - `bpl-postgres-overview`
 
 The JSON files can be imported through Grafana provisioning or the Grafana API.

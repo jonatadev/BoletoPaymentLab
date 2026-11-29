@@ -5,6 +5,11 @@ services:
       BPL_OIDC_ISSUER: http://127.0.0.1:${KEYCLOAK_PORT:-8180}/realms/boleto-lab
       BPL_OIDC_JWKS: http://keycloak:8080/realms/boleto-lab/protocol/openid-connect/certs
 
+  keycloak:
+    environment:
+      KC_METRICS_ENABLED: "true"
+      KC_HTTP_METRICS_SLOS: "5,10,25,50,100,250,500,1000,2500,5000,10000"
+
   alloy:
     profiles: [app]
     image: grafana/alloy:v1.22.0

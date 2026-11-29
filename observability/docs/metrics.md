@@ -79,3 +79,21 @@ by the consumer and can be absent before it starts fetching a partition.
 Throughput measures fetched records and can include repeated deliveries.
 Connections, assignments, and failures apply to the whole consumer client.
 Broker health and durable processing outcomes require separate telemetry.
+
+## Keycloak
+
+The [Keycloak Overview dashboard](../grafana/dashboards/keycloak-overview.json)
+uses the scrape job `keycloak`. Alloy reads `http://keycloak:9000/metrics`
+on the Compose network. The management port has no host binding.
+
+| Series | Meaning | Labels used |
+| --- | --- | --- |
+| `up` | Reachability of the internal metrics endpoint | `job`, `instance` |
+| `http_server_requests_seconds_count` | Status-specific request and error rates | `method`, `uri`, `status`, `instance` |
+| `http_server_requests_seconds_bucket` | Estimated p95 for successful token requests | `method`, `uri`, `status`, `le`, `instance` |
+
+Alloy forwards only these series. The HTTP filter matches POST requests to
+the normalized `/realms/{realm}/protocol/{protocol}/token` route. Counts
+cover all realms and grants served by that route. The histogram uses
+explicit latency buckets configured in the Compose overlay. A status series
+appears after Keycloak handles a matching response.

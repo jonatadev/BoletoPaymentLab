@@ -158,6 +158,29 @@ O diagnóstico de TLS, SASL e ACL usa também os
 
 ## Observabilidade com Grafana Cloud
 
+### Keycloak
+
+O overlay `compose.alloy.yaml` habilita as métricas de HTTP do Keycloak.
+O Alloy consulta `http://keycloak:9000/metrics` pela rede interna do Compose.
+A porta de gerenciamento `9000` não é publicada no host.
+
+Ao atualizar uma stack em execução, aplique o overlay ao Keycloak e reinicie
+o Alloy para carregar a configuração. Inclua os overlays ativos, como
+`compose.tempo.yaml`, na mesma ordem usada para iniciar a stack.
+
+```powershell
+$files = @('-f', 'compose.yaml', '-f', 'compose.alloy.yaml')
+docker compose @files --profile app up -d --no-deps keycloak
+docker compose @files --profile app restart alloy
+```
+
+No Grafana, abra **Keycloak Overview** e selecione a fonte Prometheus da
+stack. **Keycloak Scrape Status** indica se o Alloy consegue coletar o
+endpoint de métricas. Os demais painéis mostram a taxa de requisições por
+código HTTP, o p95 das respostas bem-sucedidas e a taxa de respostas 4xx e
+5xx da rota de token. A rota é normalizada e agrega os realms e os tipos de
+concessão. A coleta não inclui credenciais, tokens ou o corpo das requisições.
+
 ### Metadados do PostgreSQL
 
 O coletor opcional `alloy-db` consulta os catálogos do PostgreSQL e envia ao
