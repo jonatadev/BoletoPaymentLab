@@ -12,7 +12,7 @@ instrumentation code.
 | JVM | `jvm_memory_used_bytes`, `jvm_memory_max_bytes`, `jvm_memory_committed_bytes`, `jvm_threads_live_threads`, `jvm_gc_pause_seconds_count`, `jvm_gc_pause_seconds_sum`, `jvm_gc_pause_seconds_max` | Memory uses `area` and `id`. GC pause metrics include `action` and `cause`. |
 | Process and CPU | `process_cpu_usage`, `process_uptime_seconds`, `system_cpu_usage`, `system_cpu_count` | none normally required |
 | HTTP | `http_server_requests_seconds_count`, `http_server_requests_seconds_sum`, `http_server_requests_seconds_bucket` | `error`, `exception`, `method`, `outcome`, `status`, `uri` |
-| HikariCP | `hikaricp_connections_active`, `hikaricp_connections_idle`, `hikaricp_connections_pending`, `hikaricp_connections_max`, `hikaricp_connections_acquire_seconds_count`, `hikaricp_connections_acquire_seconds_sum`, `hikaricp_connections_acquire_seconds_max` | `pool` |
+| HikariCP | `hikaricp_connections_active`, `hikaricp_connections_idle`, `hikaricp_connections_pending`, `hikaricp_connections_min`, `hikaricp_connections_max`, `hikaricp_connections_timeout_total`, `hikaricp_connections_acquire_seconds_{count,sum,max}`, `hikaricp_connections_usage_seconds_{count,sum,max}` | `pool`, plus scrape labels such as `instance` |
 | Kafka | `kafka_consumer_connection_count`, `kafka_consumer_coordinator_assigned_partitions`, `kafka_consumer_coordinator_commit_total`, `kafka_consumer_fetch_manager_records_consumed_total` | `client_id`, `kafka_version`, `spring_id`; metric-specific Kafka labels also apply |
 | Outbox | `bpl_outbox_pending` | no application-specific labels |
 
@@ -54,7 +54,17 @@ status code and p95 by route. The collapsed **Infra / Actuator** row contains
 the Actuator panels. Application Overview refreshes every minute and uses
 `$__rate_interval` with a 30-second query Min step matching the Alloy scrape
 interval. Standalone PromQL examples use a fixed five-minute window.
-The ratio and the HikariCP acquisition mean return no sample when their
-respective denominator has zero activity. If a different scrape configuration is
-used, keep the dashboard variable and update the query filter to the real job
-label rather than adding a second, invented job value.
+The HTTP error ratio returns no sample when its denominator has zero activity.
+If the scrape configuration changes, keep the dashboard variable and match
+the query filter to the job label.
+
+## HikariCP / Connection Pool
+
+Application Overview shows active and idle connections, the pool limit,
+utilization, pending requests, acquisition timeouts, and acquisition and usage
+times per instance and pool. Timer means use the rates of the sum and count
+and are absent when no observations were recorded in the interval. The
+`_max` series is the maximum in the timer's rolling window. Usage measures
+how long a connection is held until it is returned to the pool.
+
+See [HikariCP PromQL](../prometheus/hikaricp.promql) for standalone queries.

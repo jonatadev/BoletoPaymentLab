@@ -7,6 +7,11 @@ hikaricp_connections_pending{job="boleto-payment-lab"}
 hikaricp_connections_min{job="boleto-payment-lab"}
 hikaricp_connections_max{job="boleto-payment-lab"}
 
+# Pool utilization per instance and pool
+hikaricp_connections_active{job="boleto-payment-lab"}
+/
+(hikaricp_connections_max{job="boleto-payment-lab"} > 0)
+
 # Connection acquisition average
 rate(hikaricp_connections_acquire_seconds_sum{job="boleto-payment-lab"}[5m])
 /
@@ -19,3 +24,13 @@ hikaricp_connections_acquire_seconds_max{job="boleto-payment-lab"}
 
 # Connection timeout rate
 rate(hikaricp_connections_timeout_total{job="boleto-payment-lab"}[5m])
+
+# Mean time a connection is held before being returned
+rate(hikaricp_connections_usage_seconds_sum{job="boleto-payment-lab"}[5m])
+/
+(
+  rate(hikaricp_connections_usage_seconds_count{job="boleto-payment-lab"}[5m]) > 0
+)
+
+# Rolling-window maximum time a connection is held
+hikaricp_connections_usage_seconds_max{job="boleto-payment-lab"}

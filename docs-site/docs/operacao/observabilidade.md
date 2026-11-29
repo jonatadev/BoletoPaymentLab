@@ -272,3 +272,10 @@ ou dados do cliente. Os histogramas geram uma série por combinação de
 buckets e labels. Revise a quantidade de séries antes de habilitar ingestão
 paga. A referência de segurança e aceitação é RNF-BPL-003/004, UC-BPL-002
 (S20 e S21).
+
+No **Application Overview**, a seção **HikariCP / Connection Pool** mostra a
+ocupação, a fila e a taxa de timeouts por instância e pool. Compare o tempo de
+aquisição, que mede quanto se espera para obter uma conexão, com o tempo de
+uso, que mede por quanto tempo ela fica em posse da aplicação. Os painéis
+exibem média e máximo móvel. As médias ficam sem amostra nos intervalos em
+que o respectivo timer não registrou operações.
