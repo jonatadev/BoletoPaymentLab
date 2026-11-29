@@ -13,7 +13,7 @@ instrumentation code.
 | Process and CPU | `process_cpu_usage`, `process_uptime_seconds`, `system_cpu_usage`, `system_cpu_count` | none normally required |
 | HTTP | `http_server_requests_seconds_count`, `http_server_requests_seconds_sum`, `http_server_requests_seconds_bucket` | `error`, `exception`, `method`, `outcome`, `status`, `uri` |
 | HikariCP | `hikaricp_connections_active`, `hikaricp_connections_idle`, `hikaricp_connections_pending`, `hikaricp_connections_min`, `hikaricp_connections_max`, `hikaricp_connections_timeout_total`, `hikaricp_connections_acquire_seconds_{count,sum,max}`, `hikaricp_connections_usage_seconds_{count,sum,max}` | `pool`, plus scrape labels such as `instance` |
-| Kafka | `kafka_consumer_connection_count`, `kafka_consumer_coordinator_assigned_partitions`, `kafka_consumer_coordinator_commit_total`, `kafka_consumer_fetch_manager_records_consumed_total` | `client_id`, `kafka_version`, `spring_id`; metric-specific Kafka labels also apply |
+| Kafka | `kafka_consumer_connection_count`, `kafka_consumer_coordinator_assigned_partitions`, `kafka_consumer_coordinator_commit_total`, `kafka_consumer_fetch_manager_records_consumed_total`, `kafka_consumer_fetch_manager_records_lag`, `kafka_consumer_failed_authentication_total`, `kafka_consumer_coordinator_failed_rebalance_total` | `client_id`, `kafka_version`, `spring_id`; throughput and lag include `topic`, and lag includes `partition` |
 | Outbox | `bpl_outbox_pending` | no application-specific labels |
 
 ## Instrumented in code; emitted after the first occurrence
@@ -68,3 +68,14 @@ and are absent when no observations were recorded in the interval. The
 how long a connection is held until it is returned to the pool.
 
 See [HikariCP PromQL](../prometheus/hikaricp.promql) for standalone queries.
+
+## Kafka & Outbox
+
+The [Kafka & Outbox dashboard](../grafana/dashboards/kafka-outbox.json) shows
+the Outbox backlog per application instance. Replicas that share the same
+database report the same backlog, so summing them would count rows more than
+once. Lag and throughput are scoped to `boleto.lifecycle.v1`. Lag is measured
+by the consumer and can be absent before it starts fetching a partition.
+Throughput measures fetched records and can include repeated deliveries.
+Connections, assignments, and failures apply to the whole consumer client.
+Broker health and durable processing outcomes require separate telemetry.
