@@ -32,8 +32,12 @@ ALTER ROLE bpl_db_observer SET pg_stat_statements.track = 'none';
 ```
 
 The lab collector uses query statistics, normalized query details and
-redacted query samples for wait events. Schema details and explain plans
-are disabled. The collector has no grants to read business tables.
+redacted query samples for wait events. The `schema_details` collector
+reads PostgreSQL system catalogs and sends table metadata to Loki.
+This includes column names, types and defaults, indexes, and foreign keys.
+Keep secrets out of database definitions, including column defaults.
+Explain plans are disabled. The observer uses `pg_monitor` and
+needs neither `pg_read_all_data` nor `SELECT` on business tables.
 
 PostgreSQL writes logs to a dedicated volume with daily rotation. Alloy
 mounts this volume read-only and feeds the PostgreSQL logs into the global
@@ -63,6 +67,9 @@ docker compose @db ps alloy-db
 Verify `up{job="integrations/db-o11y"}` in Grafana Explore and check
 **Database Observability > Configuration > Telemetry status**. The feature
 can incur database host-hour charges when telemetry is ingested.
+
+In **Database Observability > Queries overview**, check **Tables** with the lab
+database selected and a time range that covers a schema collection cycle.
 
 ## Test errors and wait events
 

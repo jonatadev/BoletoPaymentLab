@@ -1,8 +1,8 @@
 database_observability.postgres "boleto" {
   data_source_name = "postgresql://bpl_db_observer:" + sys.env("BPL_DB_OBSERVER_PASSWORD") + "@postgres:5432/" + sys.env("POSTGRES_DB") + "?sslmode=disable"
   include_databases = [sys.env("POSTGRES_DB")]
-  enable_collectors = ["query_samples"]
-  disable_collectors = ["schema_details", "explain_plans"]
+  enable_collectors = ["query_samples", "schema_details"]
+  disable_collectors = ["explain_plans"]
   forward_to = [loki.relabel.database.receiver]
 
   query_samples {
