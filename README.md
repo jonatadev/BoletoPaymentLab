@@ -316,6 +316,14 @@ configuration.
 
 ## Optional Grafana Cloud metrics
 
+![Application Overview dashboard with application status, JVM memory, CPU, HTTP throughput, 5xx error ratio, and p95 latency](observability/docs/images/grafana-application-overview.png)
+
+*Grafana Cloud Application Overview showing runtime and HTTP metrics from a
+local Boleto Payment Lab run.*
+
+The dashboard JSON and PromQL queries are versioned in
+[Observability as Code](observability/README.md).
+
 Use the [Alloy setup guide](docs-site/docs/operacao/observabilidade.md#conectar-o-compose-ao-grafana-cloud)
 to enable authenticated Prometheus scraping and remote write with the additional
 Compose file. The default stack runs independently of the collector.
