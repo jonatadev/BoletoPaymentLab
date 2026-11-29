@@ -38,32 +38,64 @@ ainda necessárias para migrar o formato.
 
 ## Processamento assíncrono
 
+### Da emissão ao recibo do consumidor
+
+O diagrama acompanha uma nova emissão pela API. A transação da emissão,
+a transação do relay e a do consumidor usam o mesmo PostgreSQL. O serviço
+de emissão, o relay e o consumidor educacional rodam na mesma aplicação
+Spring Boot.
+
 ```mermaid
 sequenceDiagram
-  accTitle: Publicação e consumo de eventos no Kafka
-  accDescr: O commit da mudança precede a publicação. A confirmação do Outbox e o consumo do registro no Kafka podem ocorrer em paralelo.
-  participant A as Emissão ou transição
+  accTitle: Emissão de boleto, publicação no Kafka e deduplicação
+  accDescr: A API confirma boleto, idempotência, auditoria e Outbox juntos. O relay publica o evento após o commit. O consumidor grava um recibo único antes de confirmar o offset.
+  actor U as Cliente
+  participant A as API e BoletoService
   participant P as PostgreSQL
-  participant R as Publicador Outbox
+  participant R as OutboxRelay
   participant K as Kafka
-  participant C as Consumidor educacional
-  A->>P: Persistir mudança, auditoria e evento na mesma transação
-  P-->>A: Commit independente do Kafka
-  R->>P: Selecionar próximo evento com SKIP LOCKED
-  R->>K: Publicar JSON com aggregateId como chave
-  alt Broker confirma
-    par Relé registra a confirmação
-      K-->>R: Confirmação
-      R->>P: Marcar publicado e confirmar transação
-    and Consumidor processa o registro
+  participant C as BoletoEventConsumer
+
+  U->>A: POST /api/v1/boletos com Idempotency-Key
+  A->>P: Abrir transação de emissão
+  A->>P: Gravar boleto, idempotência, auditoria e Outbox
+  alt Emissão confirmada
+    A->>P: COMMIT
+    A-->>U: HTTP 201
+  else Falha na transação
+    A->>P: ROLLBACK
+    A-->>U: Resposta de erro
+    Note over P,R: O relay não encontra evento da emissão revertida
+  end
+
+  opt Há evento confirmado e pendente
+    R->>P: Abrir transação e selecionar com FOR UPDATE SKIP LOCKED
+    R->>K: Publicar JSON em boleto.lifecycle.v1
+    Note over R,K: Chave Kafka = aggregateId
+    par Transação do relay
+      alt Confirmação recebida
+        K-->>R: ACK
+        R->>P: Registrar published_at e confirmar
+      else Falha ou timeout
+        R->>P: Atualizar tentativas e next_attempt_at e confirmar
+      end
+    and Consumo de um registro disponível no Kafka
       K->>C: Entregar evento
-      C->>P: Inserir recibo por eventId se ausente
-      C-->>K: Confirmar consumo após sucesso
+      C->>P: Inserir em processed_boleto_event com ON CONFLICT DO NOTHING
+      alt eventId inédito
+        P-->>C: Recibo inserido
+      else eventId repetido
+        P-->>C: Recibo existente
+      end
+      C->>P: Confirmar transação do consumidor
+      C-->>K: Confirmar offset após sucesso
     end
-  else Relé recebe falha ou timeout
-    R->>P: Manter pendente e agendar nova tentativa
   end
 ```
+
+Veja também a [emissão idempotente](../arquitetura/idempotencia.md), o
+[ADR 003](../decisoes/outbox.md) e os cenários
+[S17 a S19 de UC-BPL-002](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/usecases/UC-BPL-002-boleto-lifecycle.md).
 
 O publicador processa um evento por transação e aplica o limite de até
 quatro publicações por rodada. Uma falha adia a próxima tentativa com
