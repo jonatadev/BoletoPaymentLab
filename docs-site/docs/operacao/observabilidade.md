@@ -166,6 +166,12 @@ monitoramento usa `pg_monitor` e continua sem permissão de leitura nas tabelas
 de negócio. No Grafana Cloud, abra **Database Observability > Queries overview**
 e confira **Tables** em um intervalo que inclua um ciclo de coleta.
 
+O dashboard **BoletoPaymentLab — PostgreSQL Overview** usa a fonte Prometheus
+da stack para mostrar conectividade, sessões, esperas por locks e transações
+abertas. O painel de cache mostra o tamanho configurado de `shared_buffers`.
+A coleta atual não inclui taxa de acerto de cache ou taxas de commit e rollback.
+Para investigar a duração de um SQL específico, use **Queries overview**.
+
 O perfil `observability` habilita `GET /actuator/prometheus`. O arquivo
 `compose.alloy.yaml` acrescenta a coleta opcional ao Compose. A API exporta
 traces ao Jaeger por OTLP e o Alloy encaminha as métricas por HTTPS.

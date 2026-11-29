@@ -1,0 +1,104 @@
+{
+  "id": null,
+  "uid": "bpl-postgres-overview",
+  "title": "BoletoPaymentLab — PostgreSQL Overview",
+  "description": "PostgreSQL instance settings and activity from the Database Observability Alloy collector.",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "tags": ["boleto-payment-lab", "postgresql", "prometheus"],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "refresh": 1,
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "PostgreSQL Status",
+      "description": "PostgreSQL exporter connectivity to the database.",
+      "gridPos": {"x":0,"y":0,"w":8,"h":5},
+      "datasource": {"type":"prometheus","uid":"$datasource"},
+      "fieldConfig": {"defaults":{"unit":"short","min":0,"mappings":[{"type":"value","options":{"0":{"text":"DOWN","color":"red"},"1":{"text":"UP","color":"green"}}}],"thresholds":{"mode":"absolute","steps":[{"color":"red","value":null},{"color":"green","value":1}]}},"overrides":[]},
+      "options": {"colorMode":"background","graphMode":"none","reduceOptions":{"calcs":["lastNotNull"],"values":false}},
+      "targets": [{"refId":"A","datasource":{"type":"prometheus","uid":"$datasource"},"editorMode":"code","expr":"pg_up{job=\"integrations/db-o11y\"}","legendFormat":"{{instance}}","instant":true,"range":false}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Connection Limit",
+      "description": "Configured max_connections per PostgreSQL instance, including reserved slots.",
+      "gridPos": {"x":8,"y":0,"w":8,"h":5},
+      "datasource": {"type":"prometheus","uid":"$datasource"},
+      "fieldConfig": {"defaults":{"unit":"short","min":0},"overrides":[]},
+      "options": {"colorMode":"none","graphMode":"none","reduceOptions":{"calcs":["lastNotNull"],"values":false}},
+      "targets": [{"refId":"A","datasource":{"type":"prometheus","uid":"$datasource"},"editorMode":"code","expr":"pg_settings_max_connections{job=\"integrations/db-o11y\"}","legendFormat":"{{instance}}","instant":true,"range":false}]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Shared Buffer Capacity",
+      "description": "Configured shared_buffers per PostgreSQL instance. Cache occupancy and hit ratio are not collected.",
+      "gridPos": {"x":16,"y":0,"w":8,"h":5},
+      "datasource": {"type":"prometheus","uid":"$datasource"},
+      "fieldConfig": {"defaults":{"unit":"bytes","min":0},"overrides":[]},
+      "options": {"colorMode":"none","graphMode":"none","reduceOptions":{"calcs":["lastNotNull"],"values":false}},
+      "targets": [{"refId":"A","datasource":{"type":"prometheus","uid":"$datasource"},"editorMode":"code","expr":"pg_settings_shared_buffers_bytes{job=\"integrations/db-o11y\"}","legendFormat":"{{instance}}","instant":true,"range":false}]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Client Connections by State",
+      "description": "Client backend sessions in boleto_lab, grouped by activity state.",
+      "gridPos": {"x":0,"y":5,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"$datasource"},
+      "fieldConfig": {"defaults":{"unit":"short","min":0},"overrides":[]},
+      "options": {"legend":{"displayMode":"list","placement":"bottom","showLegend":true},"tooltip":{"mode":"multi","sort":"desc"}},
+      "targets": [{"refId":"A","datasource":{"type":"prometheus","uid":"$datasource"},"editorMode":"code","expr":"sum by (instance, state) (pg_stat_activity_count{job=\"integrations/db-o11y\",datname=\"boleto_lab\",backend_type=\"client backend\"})","legendFormat":"{{instance}} | {{state}}","instant":false,"range":true}]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Client Sessions Waiting for Locks",
+      "description": "Client backends in boleto_lab with wait_event_type=Lock. Zero means the collector reported activity for the database without a matching lock wait.",
+      "gridPos": {"x":12,"y":5,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"$datasource"},
+      "fieldConfig": {"defaults":{"unit":"short","min":0},"overrides":[]},
+      "options": {"legend":{"displayMode":"list","placement":"bottom","showLegend":true},"tooltip":{"mode":"multi","sort":"desc"}},
+      "targets": [{"refId":"A","datasource":{"type":"prometheus","uid":"$datasource"},"editorMode":"code","expr":"sum by (instance) (pg_stat_activity_count{job=\"integrations/db-o11y\",datname=\"boleto_lab\",backend_type=\"client backend\",wait_event_type=\"Lock\"}) or 0 * sum by (instance) (pg_stat_activity_count{job=\"integrations/db-o11y\",datname=\"boleto_lab\"})","legendFormat":"{{instance}}","instant":false,"range":true}]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Idle Transactions",
+      "description": "Sessions idle in a transaction, including aborted transactions awaiting rollback. This is a session count.",
+      "gridPos": {"x":0,"y":13,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"$datasource"},
+      "fieldConfig": {"defaults":{"unit":"short","min":0},"overrides":[]},
+      "options": {"legend":{"displayMode":"list","placement":"bottom","showLegend":true},"tooltip":{"mode":"multi","sort":"desc"}},
+      "targets": [{"refId":"A","datasource":{"type":"prometheus","uid":"$datasource"},"editorMode":"code","expr":"sum by (instance, state) (pg_stat_activity_count{job=\"integrations/db-o11y\",datname=\"boleto_lab\",state=~\"idle in transaction( \\\\(aborted\\\\))?\"})","legendFormat":"{{instance}} | {{state}}","instant":false,"range":true}]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Oldest Client Transaction",
+      "description": "Maximum observed open transaction age across client sessions in boleto_lab.",
+      "gridPos": {"x":12,"y":13,"w":12,"h":8},
+      "datasource": {"type":"prometheus","uid":"$datasource"},
+      "fieldConfig": {"defaults":{"unit":"s","min":0},"overrides":[]},
+      "options": {"legend":{"displayMode":"list","placement":"bottom","showLegend":true},"tooltip":{"mode":"multi","sort":"desc"}},
+      "targets": [{"refId":"A","datasource":{"type":"prometheus","uid":"$datasource"},"editorMode":"code","expr":"max by (instance) (pg_stat_activity_max_tx_duration{job=\"integrations/db-o11y\",datname=\"boleto_lab\",backend_type=\"client backend\"})","legendFormat":"{{instance}}","instant":false,"range":true}]
+    }
+  ]
+}
