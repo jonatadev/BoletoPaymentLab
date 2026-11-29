@@ -1,0 +1,63 @@
+database_observability.postgres "boleto" {
+  data_source_name = "postgresql://bpl_db_observer:" + sys.env("BPL_DB_OBSERVER_PASSWORD") + "@postgres:5432/" + sys.env("POSTGRES_DB") + "?sslmode=disable"
+  include_databases = [sys.env("POSTGRES_DB")]
+  enable_collectors = ["query_samples", "schema_details"]
+  disable_collectors = ["explain_plans"]
+  forward_to = [loki.relabel.database.receiver]
+
+  query_samples {
+    disable_query_redaction = false
+  }
+}
+
+loki.source.file "postgresql" {
+  targets = [{
+    "__path__" = "/var/log/postgresql/postgresql-*.log",
+    "job" = "postgres_logs",
+  }]
+  file_match {
+    enabled = true
+    sync_period = "5s"
+  }
+  forward_to = [database_observability.postgres.boleto.logs_receiver]
+}
+
+discovery.relabel "database" {
+  targets = database_observability.postgres.boleto.targets
+
+  rule {
+    target_label = "job"
+    replacement = "integrations/db-o11y"
+  }
+}
+
+prometheus.scrape "database" {
+  targets = discovery.relabel.database.output
+  forward_to = [prometheus.remote_write.database.receiver]
+}
+
+prometheus.remote_write "database" {
+  endpoint {
+    url = "https://" + sys.env("GRAFANA_CLOUD_PROM_HOST") + "/api/prom/push"
+    follow_redirects = false
+    basic_auth {
+      username = sys.env("GRAFANA_CLOUD_PROM_USER")
+      password = sys.env("GRAFANA_CLOUD_METRICS_TOKEN")
+    }
+  }
+}
+
+loki.relabel "database" {
+  forward_to = [loki.write.database.receiver]
+}
+
+loki.write "database" {
+  endpoint {
+    url = "https://" + sys.env("GRAFANA_CLOUD_LOKI_HOST") + "/loki/api/v1/push"
+    follow_redirects = false
+    basic_auth {
+      username = sys.env("GRAFANA_CLOUD_LOKI_USER")
+      password = sys.env("GRAFANA_CLOUD_LOGS_TOKEN")
+    }
+  }
+}

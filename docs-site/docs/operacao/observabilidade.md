@@ -158,6 +158,14 @@ O diagnóstico de TLS, SASL e ACL usa também os
 
 ## Observabilidade com Grafana Cloud
 
+### Metadados do PostgreSQL
+
+O coletor opcional `alloy-db` consulta os catálogos do PostgreSQL e envia ao
+Loki metadados como nomes de tabelas, colunas e índices. A conta de
+monitoramento usa `pg_monitor` e continua sem permissão de leitura nas tabelas
+de negócio. No Grafana Cloud, abra **Database Observability > Queries overview**
+e confira **Tables** em um intervalo que inclua um ciclo de coleta.
+
 O perfil `observability` habilita `GET /actuator/prometheus`. O arquivo
 `compose.alloy.yaml` acrescenta a coleta opcional ao Compose. A API exporta
 traces ao Jaeger por OTLP e o Alloy encaminha as métricas por HTTPS.

@@ -1,0 +1,66 @@
+services:
+  postgres:
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        chown postgres:postgres /var/log/postgresql
+        chmod 0750 /var/log/postgresql
+        exec docker-entrypoint.sh "$$@"
+      - --
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - compute_query_id=on
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - track_activity_query_size=4096
+      - -c
+      - logging_collector=on
+      - -c
+      - log_directory=/var/log/postgresql
+      - -c
+      - log_filename=postgresql-%a.log
+      - -c
+      - log_rotation_age=1d
+      - -c
+      - log_rotation_size=0
+      - -c
+      - log_truncate_on_rotation=on
+      - -c
+      - "log_line_prefix=%m:%r:%u@%d:[%p]:%l:%e:%s:%v:%x:%c:%q%a:"
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - log_error_verbosity=terse
+    volumes:
+      - postgres-observability-logs:/var/log/postgresql
+
+  alloy-db:
+    profiles: [db-observability]
+    image: grafana/alloy:v1.22.0
+    command: [run, --storage.path=/var/lib/alloy/data, /etc/alloy/database.alloy]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      BPL_DB_OBSERVER_PASSWORD: ${BPL_DB_OBSERVER_PASSWORD:-}
+      GRAFANA_CLOUD_PROM_HOST: ${GRAFANA_CLOUD_PROM_HOST:-}
+      GRAFANA_CLOUD_PROM_USER: ${GRAFANA_CLOUD_PROM_USER:-}
+      GRAFANA_CLOUD_METRICS_TOKEN: ${GRAFANA_CLOUD_METRICS_TOKEN:-}
+      GRAFANA_CLOUD_LOKI_HOST: ${GRAFANA_CLOUD_LOKI_HOST:-}
+      GRAFANA_CLOUD_LOKI_USER: ${GRAFANA_CLOUD_LOKI_USER:-}
+      GRAFANA_CLOUD_LOGS_TOKEN: ${GRAFANA_CLOUD_LOGS_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./observability/database/database.alloy:/etc/alloy/database.alloy:ro
+      - alloy-db-data:/var/lib/alloy/data
+      - postgres-observability-logs:/var/log/postgresql:ro
+    mem_limit: 384m
+
+volumes:
+  alloy-db-data:
+  postgres-observability-logs:

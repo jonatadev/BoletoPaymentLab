@@ -56,6 +56,8 @@ variables from `.env`, which is ignored by Git.
 
 ## Validation
 
+For PostgreSQL query statistics, see [Database Observability](database/README.md).
+
 The scrape target can be checked with:
 
 ```promql
