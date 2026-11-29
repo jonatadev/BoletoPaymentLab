@@ -71,6 +71,25 @@ can incur database host-hour charges when telemetry is ingested.
 In **Database Observability > Queries overview**, check **Tables** with the lab
 database selected and a time range that covers a schema collection cycle.
 
+## PostgreSQL overview dashboard
+
+The [PostgreSQL Overview dashboard](../grafana/dashboards/postgres-overview.json)
+uses the existing Prometheus job `integrations/db-o11y`. Activity panels
+filter `datname` to `boleto_lab`. The settings and connectivity panels apply to
+the full PostgreSQL instance.
+
+| Panel | Series | Labels used |
+| --- | --- | --- |
+| Status | `pg_up` | `instance` |
+| Connection limit | `pg_settings_max_connections` | `instance` |
+| Shared buffer capacity | `pg_settings_shared_buffers_bytes` | `instance` |
+| Client sessions and lock waits | `pg_stat_activity_count` | `instance`, `datname`, `backend_type`, `state`, `wait_event_type` |
+| Idle transactions | `pg_stat_activity_count` | `instance`, `datname`, `state` |
+| Oldest client transaction | `pg_stat_activity_max_tx_duration` | `instance`, `datname`, `backend_type` |
+
+Cache occupancy, cache hit ratio, and commit and rollback rates require
+additional metrics beyond those currently collected.
+
 ## Test errors and wait events
 
 - From a TCP session in the local lab, run `SELECT 1 / 0;` to generate
