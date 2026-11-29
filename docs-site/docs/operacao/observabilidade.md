@@ -279,3 +279,11 @@ aquisição, que mede quanto se espera para obter uma conexão, com o tempo de
 uso, que mede por quanto tempo ela fica em posse da aplicação. Os painéis
 exibem média e máximo móvel. As médias ficam sem amostra nos intervalos em
 que o respectivo timer não registrou operações.
+
+O dashboard **Kafka & Outbox** mostra eventos pendentes no PostgreSQL, lag
+por partição e taxa de consumo do tópico `boleto.lifecycle.v1`, além das
+conexões, atribuições de partições e falhas do consumidor. Réplicas da API
+que compartilham o banco reportam a mesma fila do Outbox. O lag depende de
+o consumidor buscar registros, e o volume de consumo pode incluir
+reentregas. Para o requisito de observabilidade do Outbox, consulte
+UC-BPL-002 (S21).
