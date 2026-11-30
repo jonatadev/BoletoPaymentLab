@@ -86,7 +86,8 @@ class BoletoJobs {
             Clock clock,
             @Value("${bpl.events.dlt-topic}") String dltTopic) {
         var backoff = new ExponentialBackOff(1000, 2.0);
-        backoff.setMaxElapsedTime(7000);
+        backoff.setMaxInterval(4000);
+        backoff.setMaxAttempts(3);
         var recoverer = new BoletoEventDltRecoverer(kafka, registry, telemetry, clock, dltTopic);
         var handler = new DefaultErrorHandler(recoverer, backoff);
         handler.addNotRetryableExceptions(BoletoEventValidationException.class);
