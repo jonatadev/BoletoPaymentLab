@@ -40,13 +40,17 @@ class BoletoEventDltRecoverer implements ConsumerRecordRecoverer {
     public void accept(ConsumerRecord<?, ?> record, Exception exception) {
         var value = record.value() == null ? null : record.value().toString();
         var key = record.key() == null ? null : record.key().toString();
-        var producer = new ProducerRecord<String, String>(dltTopic, key, value);
+        var producer = new ProducerRecord<String, String>(dltTopic, record.partition(), key, value);
+        var category = category(exception);
         producer.headers().add("bpl.dlt.source.topic", record.topic().getBytes(StandardCharsets.UTF_8));
         producer.headers()
                 .add("bpl.dlt.source.partition", Integer.toString(record.partition()).getBytes(StandardCharsets.UTF_8));
         producer.headers()
                 .add("bpl.dlt.source.offset", Long.toString(record.offset()).getBytes(StandardCharsets.UTF_8));
-        producer.headers().add("bpl.dlt.failure.category", category(exception).getBytes(StandardCharsets.UTF_8));
+        producer.headers().add("bpl.dlt.failure.category", category.getBytes(StandardCharsets.UTF_8));
+        var attemptCount =
+                category.startsWith("MALFORMED_JSON") || category.startsWith("INVALID_REQUIRED_FIELD") ? "1" : "4";
+        producer.headers().add("bpl.dlt.attempt.count", attemptCount.getBytes(StandardCharsets.UTF_8));
         producer.headers()
                 .add(
                         "bpl.dlt.failure.time",
