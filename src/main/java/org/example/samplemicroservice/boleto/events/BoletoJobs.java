@@ -1,5 +1,6 @@
 package org.example.samplemicroservice.boleto.events;
 
+import java.time.Clock;
 import org.example.samplemicroservice.boleto.application.BoletoLifecycle;
 import org.example.samplemicroservice.boleto.application.BoletoTelemetry;
 import org.slf4j.Logger;
@@ -8,6 +9,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.event.ConsumerStoppedEvent;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -77,13 +80,16 @@ class BoletoJobs {
     }
 
     @Bean
-    DefaultErrorHandler boletoConsumerErrors() {
+    DefaultErrorHandler boletoConsumerErrors(
+            KafkaTemplate<String, String> kafka,
+            KafkaListenerEndpointRegistry registry,
+            Clock clock,
+            @Value("${bpl.events.dlt-topic}") String dltTopic) {
         var backoff = new ExponentialBackOff(1000, 2.0);
-        backoff.setMaxInterval(30_000);
-        var handler =
-                new DefaultErrorHandler(
-                        (record, exception) -> LOGGER.warn("Unsupported boleto event rejected"), backoff);
-        handler.addNotRetryableExceptions(IllegalArgumentException.class);
+        backoff.setMaxElapsedTime(7000);
+        var recoverer = new BoletoEventDltRecoverer(kafka, registry, telemetry, clock, dltTopic);
+        var handler = new DefaultErrorHandler(recoverer, backoff);
+        handler.addNotRetryableExceptions(BoletoEventValidationException.class);
         return handler;
     }
 }

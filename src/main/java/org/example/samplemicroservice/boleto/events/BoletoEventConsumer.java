@@ -2,6 +2,7 @@ package org.example.samplemicroservice.boleto.events;
 
 import java.time.Clock;
 import java.time.ZoneOffset;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.example.samplemicroservice.boleto.application.BoletoTelemetry;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -26,12 +27,13 @@ class BoletoEventConsumer {
 
     @KafkaListener(topics = "${bpl.events.topic}", autoStartup = "${bpl.events.enabled}")
     @Transactional(timeout = 7)
-    public void receive(String message) {
+    public void receive(ConsumerRecord<String, String> record) {
+        String message = record.value();
         BoletoEvent event;
         try {
             event = json.readValue(message, BoletoEvent.class);
         } catch (JacksonException exception) {
-            throw new IllegalArgumentException("Malformed boleto event");
+            throw new BoletoEventValidationException("MALFORMED_JSON", "Malformed boleto event");
         }
         if (event == null
                 || event.eventId() == null
@@ -42,7 +44,7 @@ class BoletoEventConsumer {
                 || !BoletoEventType.supports(event.eventType())
                 || event.correlationId() == null
                 || event.correlationId().isBlank()) {
-            throw new IllegalArgumentException("Unsupported boleto event");
+            throw new BoletoEventValidationException("INVALID_REQUIRED_FIELD", "Unsupported boleto event");
         }
         int inserted =
                 jdbc.sql(

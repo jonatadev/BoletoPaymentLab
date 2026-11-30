@@ -110,6 +110,22 @@ A garantia é *at-least-once*. O consumidor educacional usa
 `processed_boleto_event` e trata um `eventId` já recebido como repetição.
 O registro do recibo ocorre antes de a entrega ser considerada processada.
 
+### Retry e dead-letter
+
+Falhas transitórias e não classificadas permitem uma tentativa inicial e
+até três retentativas com backoff exponencial de 1, 2 e 4 segundos.
+Eventos JSON malformados, campos obrigatórios inválidos e contratos sem
+suporte vão diretamente ao tópico `<topic>.dlt`.
+
+O registro no DLT preserva a chave original e inclui o tópico, a partição,
+o offset e a categoria da falha. O offset da origem só avança depois do ACK
+do Kafka para o registro no DLT. Se a publicação no DLT falhar, três tentativas
+são feitas com intervalos de 2 e 4 segundos; a partição afetada é pausada
+após o limite e o operador deve autorizar a retomada.
+
+O laboratório provisiona `boleto.lifecycle.v1.dlt` com três partições e
+concede ao principal da aplicação apenas publicação nesse tópico.
+
 O processamento Kafka pode propagar `traceparent`. Veja
 [Observabilidade](../operacao/observabilidade.md) para seguir a correlação
 entre HTTP, publicação e consumo.

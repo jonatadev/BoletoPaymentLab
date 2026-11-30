@@ -24,6 +24,7 @@ import org.apache.kafka.common.resource.ResourceType;
 
 public final class KafkaSecurity {
     static final String TOPIC = "boleto.lifecycle.v1";
+    static final String DLT_TOPIC = TOPIC + ".dlt";
     static final String GROUP = "boleto-lab-educational";
     static final String APP = "svc-boleto-api";
     static final String UI = "svc-kafka-ui";
@@ -31,8 +32,10 @@ public final class KafkaSecurity {
     private static final Set<AclBinding> POLICY = Set.of(
             allow(APP, ResourceType.TOPIC, TOPIC, AclOperation.READ),
             allow(APP, ResourceType.TOPIC, TOPIC, AclOperation.WRITE),
+            allow(APP, ResourceType.TOPIC, DLT_TOPIC, AclOperation.WRITE),
             allow(APP, ResourceType.GROUP, GROUP, AclOperation.READ),
             allow(UI, ResourceType.TOPIC, TOPIC, AclOperation.DESCRIBE),
+            allow(UI, ResourceType.TOPIC, DLT_TOPIC, AclOperation.DESCRIBE),
             allow(UI, ResourceType.GROUP, GROUP, AclOperation.DESCRIBE));
 
     public static void main(String[] args) {
@@ -44,6 +47,8 @@ public final class KafkaSecurity {
                 verifyPolicy(admin, false);
                 stage = "verify lifecycle topic";
                 ensureTopic(admin);
+                stage = "verify lifecycle DLT topic";
+                ensureDltTopic(admin);
                 stage = "verify SCRAM credentials";
                 for (String principal : List.of(APP, UI)) {
                     ensureCredential(admin, principal, Files.readString(mount.resolve(principal + ".password")).strip());
@@ -62,6 +67,7 @@ public final class KafkaSecurity {
                     String password = Files.readString(mount.resolve(principal + ".password")).strip();
                     try (Admin client = Admin.create(scram(mount, principal, password))) {
                         client.describeTopics(List.of(TOPIC)).allTopicNames().get();
+                        client.describeTopics(List.of(DLT_TOPIC)).allTopicNames().get();
                     }
                 }
             }
@@ -123,6 +129,20 @@ public final class KafkaSecurity {
         var partitions = admin.describeTopics(List.of(TOPIC)).topicNameValues().get(TOPIC).get().partitions();
         if (partitions.size() != 3 || partitions.stream().anyMatch(p -> p.replicas().size() != 1)) {
             throw new IllegalStateException("Unexpected lifecycle topic partition or replication configuration.");
+        }
+    }
+
+    private static void ensureDltTopic(Admin admin) throws Exception {
+        try {
+            admin.createTopics(List.of(new NewTopic(DLT_TOPIC, 3, (short) 1))).all().get();
+        } catch (ExecutionException failure) {
+            if (!(failure.getCause() instanceof TopicExistsException)) {
+                throw failure;
+            }
+        }
+        var partitions = admin.describeTopics(List.of(DLT_TOPIC)).topicNameValues().get(DLT_TOPIC).get().partitions();
+        if (partitions.size() != 3 || partitions.stream().anyMatch(p -> p.replicas().size() != 1)) {
+            throw new IllegalStateException("Unexpected DLT topic partition or replication configuration.");
         }
     }
 

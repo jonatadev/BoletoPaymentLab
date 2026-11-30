@@ -90,6 +90,7 @@ bpl:
   events:
     enabled: ${BPL_EVENTS_ENABLED:false}
     topic: ${BPL_KAFKA_TOPIC:boleto.lifecycle.v1}
+    dlt-topic: ${BPL_KAFKA_DLT_TOPIC:${bpl.events.topic}.dlt}
     poll-delay: 1s
   expiry:
     enabled: ${BPL_EXPIRY_ENABLED:true}
