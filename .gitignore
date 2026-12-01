@@ -7,7 +7,9 @@ HELP.md
 .gradle
 build/
 *.log
+*.hprof
 logs/
+/.make-logs/
 *.tmp
 *.private.key
 *.private.pem

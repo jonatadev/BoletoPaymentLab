@@ -6,6 +6,20 @@ plugins {
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
     id("com.diffplug.spotless") version "8.12.0" apply false
+    id("org.owasp.dependencycheck") version "12.2.2"
+}
+
+dependencyCheck {
+    formats = listOf("HTML", "JSON")
+    outputDirectory = layout.buildDirectory.dir("reports/dependency-check")
+    failBuildOnCVSS = 11.0f
+    failOnError = true
+    skipTestGroups = false
+    nvd {
+        providers.environmentVariable("NVD_API_KEY").orNull
+            ?.takeIf { it.isNotBlank() }
+            ?.let { apiKey = it }
+    }
 }
 
 jacoco {
