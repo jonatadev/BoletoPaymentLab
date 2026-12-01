@@ -12,6 +12,58 @@
   ],
   "item": [
     {
+      "name": "Kafka replay - manual operations",
+      "description": "Run individually with a valid DLT partition and offset. Reuse the same replayRequestId on ambiguous outcomes.",
+      "item": [
+        {
+          "name": "Get token - replay operator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.environment.set('replayOperatorToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {"type": "noauth"},
+            "url": "{{oidcIssuer}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "grant_type", "value": "client_credentials"},
+                {"key": "client_id", "value": "boleto-replay-operator"},
+                {"key": "client_secret", "value": "{{replayOperatorClientSecret}}"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request replay of a DLT record",
+          "request": {
+            "method": "PUT",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{replayOperatorToken}}", "type": "string"}]},
+            "url": "{{baseUrl}}/api/v1/ops/kafka/replays/{{replayRequestId}}",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"partition\": {{dltPartition}}, \"offset\": {{dltOffset}}}"}
+          }
+        },
+        {
+          "name": "Get replay status",
+          "request": {
+            "method": "GET",
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{replayOperatorToken}}", "type": "string"}]},
+            "url": "{{baseUrl}}/api/v1/ops/kafka/replays/{{replayRequestId}}"
+          }
+        }
+      ]
+    },
+    {
       "name": "Get token - issuer",
       "event": [
         {

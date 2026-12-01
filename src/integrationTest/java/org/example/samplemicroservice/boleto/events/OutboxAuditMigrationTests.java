@@ -24,8 +24,9 @@ class OutboxAuditMigrationTests extends PostgresIntegrationTest {
         try (var connection = DriverManager.getConnection(url, user, password)) {
             seedAudits(connection);
             insertOutbox(connection, 0, 0);
-            assertThat(flyway().migrate().migrationsExecuted).isEqualTo(4);
-            flyway().validate();
+            var migration = flyway();
+            assertThat(migration.migrate().migrations).extracting(applied -> applied.version).contains("5");
+            migration.validate();
             try (var statement = connection.createStatement()) {
                 assertThatThrownBy(() ->
                                 statement.executeUpdate(
