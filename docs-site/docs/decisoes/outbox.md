@@ -35,3 +35,7 @@ contenção ou por dados divergentes, investigue a causa antes de tentar
 novamente.
 
 Consulte [Kafka e Transactional Outbox](../referencia/eventos.md).
+
+O replay manual cria uma trilha operacional própria, com a V9. A API
+registra o pedido e distingue a confirmação no Kafka do recibo persistido
+pelo consumidor. Veja o [fluxo de replay](../referencia/eventos.md#reprocessamento-manual-da-dlt).

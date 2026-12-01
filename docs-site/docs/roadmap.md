@@ -10,7 +10,7 @@ vigentes estão nas páginas de [API REST](./referencia/api.md) e
 
 | Ordem proposta | Incremento | Escopo e condição para avançar |
 | --- | --- | --- |
-| 1 | Reconciliação operacional do DLT | Retry, DLT e pausa da partição estão implementados no laboratório. Restam replay autorizado, auditoria durável e retenção operacional do tópico. |
+| 1 | Reconciliação operacional do DLT | Retry, DLT e replay autorizado com auditoria durável estão implementados. Restam retenção operacional, recuperação de payload inválido e retomada autorizada de partições. |
 | 2 | Evolução do contrato de eventos | Versionar o schema JSON atual e testar compatibilidade no CI com exemplos de eventos de versões suportadas. Tratar mudanças incompatíveis com uma estratégia de transição antes de adotar Avro ou Schema Registry. |
 | 3 | Reconciliação assíncrona | Começar com uma verificação somente leitura de eventos publicados sem recibo de consumo, após uma janela de tolerância. Definir retenção e critérios de alerta. Uma reconciliação externa depende de uma fonte independente de dados simulados. |
 | 4 | Resiliência de dependências | Revisar timeouts existentes e medir contenção. Avaliar limites de concorrência para PDF ou MCP se aparecer pressão de recursos. Avaliar circuit breaker para chamadas remotas com recuperação definida. |
@@ -24,8 +24,8 @@ roteamento para `boleto.lifecycle.v1.dlt` e pausa da partição após falha
 terminal de publicação. A descrição vigente está em
 [Kafka e Outbox](./referencia/eventos.md).
 
-**PENDENTE:** replay autorizado, auditoria durável, retenção e interface
-operacional continuam fora desta implementação.
+**PENDENTE:** retenção operacional, recuperação de payload inválido e
+retomada autorizada de partições.
 
 ## Outras propostas e lacunas
 

@@ -27,6 +27,12 @@ loopback.
 | `boleto-reader` | `boletos:read`, `boletos:list` |
 | `boleto-operator` | `boletos:pay`, `boletos:cancel`, `boletos:audit` |
 | `boleto-metrics` | `ops:metrics` |
+| `boleto-replay-operator` | `ops:kafka-replay` |
+
+Para um realm já persistido, crie o escopo `ops:kafka-replay`, habilite sua
+inclusão no token e vincule-o como escopo padrão de um cliente confidencial
+`boleto-replay-operator` com conta de serviço. Vincule também
+`bpl-audience`. O import do realm é usado em novas instalações.
 
 Abra o console administrativo local do Keycloak, selecione o realm e
 consulte a aba de credenciais do cliente. O arquivo de realm do projeto não

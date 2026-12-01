@@ -23,6 +23,29 @@ Todas as rotas protegidas podem retornar `401 UNAUTHORIZED` ou
 `403 FORBIDDEN`. Uma indisponibilidade de persistência reconhecida pela
 API pode retornar `503 DATABASE_UNAVAILABLE`.
 
+## Reprocessar um registro do tópico de falhas
+
+Com os eventos Kafka habilitados, as rotas operacionais exigem um token com
+o escopo `ops:kafka-replay` e a audiência da API. Use a partição e o offset
+**no tópico DLT**.
+
+```http
+PUT /api/v1/ops/kafka/replays/483902da-b36a-4d21-ac62-fd9d6fb00355 HTTP/1.1
+Authorization: Bearer <token-local>
+Content-Type: application/json
+
+{"partition":0,"offset":7}
+```
+
+O comando retorna `200` após confirmação de publicação pelo Kafka. Consulte
+o mesmo caminho com `GET` para ver `brokerConfirmedAt`, `attempts` e
+`processed`. O campo `processed` indica a existência de um recibo para o
+evento. Respostas possíveis incluem `400` para entrada inválida, `404` para
+registro ou solicitação inexistente, `409` para UUID reutilizado com outras
+coordenadas, `422` para identidade não verificável e `503` para falha
+operacional. Em caso de resultado ambíguo, reutilize o mesmo UUID.
+Veja o [fluxo de recuperação](./eventos.md).
+
 ## Emitir ou repetir uma emissão
 
 ```http

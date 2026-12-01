@@ -20,14 +20,14 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.concurrent.atomic.AtomicInteger;
 
-final class IntegrationIdentity implements AutoCloseable {
-    static final String ISSUER = "http://issuer.example.test";
+public final class IntegrationIdentity implements AutoCloseable {
+    public static final String ISSUER = "http://issuer.example.test";
     private final HttpServer server;
     private final RSAKey key;
     final AtomicInteger failedExports = new AtomicInteger();
     volatile URI forwardTracesTo;
 
-    IntegrationIdentity() throws Exception {
+    public IntegrationIdentity() throws Exception {
         key = new RSAKeyGenerator(2048).keyID("integration").generate();
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext(
@@ -81,11 +81,11 @@ final class IntegrationIdentity implements AutoCloseable {
         server.start();
     }
 
-    String url() {
+    public String url() {
         return "http://127.0.0.1:" + server.getAddress().getPort();
     }
 
-    String token(String scopes, String audience) throws Exception {
+    public String token(String scopes, String audience) throws Exception {
         var token =
                 new SignedJWT(
                         new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(),

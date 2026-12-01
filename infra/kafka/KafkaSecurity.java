@@ -33,6 +33,7 @@ public final class KafkaSecurity {
             allow(APP, ResourceType.TOPIC, TOPIC, AclOperation.READ),
             allow(APP, ResourceType.TOPIC, TOPIC, AclOperation.WRITE),
             allow(APP, ResourceType.TOPIC, DLT_TOPIC, AclOperation.WRITE),
+            allow(APP, ResourceType.TOPIC, DLT_TOPIC, AclOperation.READ),
             allow(APP, ResourceType.GROUP, GROUP, AclOperation.READ),
             allow(UI, ResourceType.TOPIC, TOPIC, AclOperation.DESCRIBE),
             allow(UI, ResourceType.TOPIC, DLT_TOPIC, AclOperation.DESCRIBE),
