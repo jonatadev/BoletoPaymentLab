@@ -245,6 +245,34 @@ this release.
 
 ## Run tests
 
+On Windows, GNU Make provides concise verification commands. Run them from
+the repository root with Java 25, Node.js 22 or newer, and project dependencies
+installed. Integration tests also require Docker and the existing integration
+test prerequisites described below.
+
+```powershell
+make help
+make fmt-check
+make test
+make test-one TEST='*OpenApiContractTests'
+make verify-fast
+make integration
+make docs-check
+make security-check
+make verify
+```
+
+`make test` runs the API and analytics MCP unit test tasks. `test-one` selects
+an API test using a Gradle test filter. `verify` includes both integration and
+documentation checks. The Make targets currently support Windows PowerShell;
+the Gradle and npm commands below remain available on other platforms.
+
+Each task writes its latest stdout and stderr to `.make-logs/`, which Git
+ignores. Failures show a short diagnostic excerpt and log paths; use
+`make test VERBOSE=1` to print the full output. Treat local logs as potentially
+sensitive, and avoid sharing them without review. Make reports a nonzero exit
+code when a task fails. It does not format files or start Docker for you.
+
 Check Java formatting with `./gradlew spotlessCheck` or fix it with
 `./gradlew spotlessApply`. On Windows, use `.\gradlew.bat`. Gradle `check`
 also verifies formatting for the API and MCP. See the
@@ -293,6 +321,32 @@ The workflow uses the default detection rules and redacts findings in logs.
 A scan failure needs review before committing or merging.
 
 ## Security & Configuration
+
+### Dependency vulnerability scanning
+
+OWASP Dependency-Check analyzes the resolved Gradle dependencies of the API
+and analytics MCP, including test dependencies, using known vulnerability data.
+Run `make security-check` on Windows or
+`./gradlew dependencyCheckAggregate -Dorg.gradle.jvmargs=-Xmx2g --rerun-tasks` on other
+platforms. The scan requires sufficient memory for a 2 GiB Gradle heap.
+Reports are written to
+`build/reports/dependency-check/` as HTML and JSON. Review findings and their
+applicability; a match is not proof of exploitability, and missing findings do
+not guarantee safety. This scan does not cover npm dependencies or images.
+
+An NVD API key is strongly recommended for updates. Request one from
+<https://nvd.nist.gov/developers/request-an-api-key> and provide it through the
+`NVD_API_KEY` environment variable; never commit or print it. For GitHub
+Actions, add a repository secret with that name. Fork pull requests do not
+receive repository secrets and run without a key, so updates may take longer
+or fail due to rate limits. A failed or timed-out scan is not a clean report.
+
+The security workflow runs on pull requests, main, a weekly schedule, and
+manual dispatch. Findings are initially informational; analysis errors still
+fail the job. The workflow uploads generated reports even if the scan fails.
+Do not add broad suppressions; review any false-positive suppression
+individually. The NVD database is cached locally by Dependency-Check; the
+initial download requires internet access and can take considerable time.
 
 Copy `.env.example` to the ignored `.env` file and set values only for the
 local environment. PostgreSQL variables are required by Compose. Before the
