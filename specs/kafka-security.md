@@ -25,8 +25,10 @@ of super.users and the admin private key outside application mounts.
 | Principal | Literal resource | Operations |
 | --- | --- | --- |
 | svc-boleto-api | Topic boleto.lifecycle.v1 | READ, WRITE |
+| svc-boleto-api | Topic boleto.lifecycle.v1.dlt | READ, WRITE |
 | svc-boleto-api | Group boleto-lab-educational | READ |
 | svc-kafka-ui | Topic boleto.lifecycle.v1 | DESCRIBE |
+| svc-kafka-ui | Topic boleto.lifecycle.v1.dlt | DESCRIBE |
 | svc-kafka-ui | Group boleto-lab-educational | DESCRIBE |
 
 Node and bootstrap administrator are certificate-authenticated super users.

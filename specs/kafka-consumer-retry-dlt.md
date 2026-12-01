@@ -1,8 +1,9 @@
 # Kafka consumer retry and dead-letter recovery
 
-**Status** — Partial implementation. The baseline retry and DLT routing are
-implemented; replay, durable replay audit, retention and operator controls
-remain PENDENTE.
+**Status** — Retry and DLT routing are implemented. Manual replay of
+verifiable records and its durable audit are specified in
+[manual replay](kafka-dlt-manual-replay.md). Retention, invalid payload
+reconstruction and partition-resume controls remain PENDENTE.
 
 ## Scope and traceability
 
@@ -129,5 +130,4 @@ UC-BPL-002 S17–S19 as regression coverage.
   unverifiable identity and who can close an unresolved gap.
 
 See [Spring Kafka error handling](https://docs.spring.io/spring-kafka/reference/kafka/annotation-error-handling.html)
-for recovery mechanics. No code or infrastructure changes are part of this
-draft.
+for recovery mechanics.

@@ -3,6 +3,7 @@ package org.example.samplemicroservice.boleto.events;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.ZoneOffset;
+import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -10,12 +11,15 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.example.samplemicroservice.boleto.application.BoletoTelemetry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.ConsumerRecordRecoverer;
 
 class BoletoEventDltRecoverer implements ConsumerRecordRecoverer {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BoletoEventDltRecoverer.class);
     private static final int DLT_ATTEMPTS = 3;
     private final KafkaTemplate<String, String> kafka;
     private final KafkaListenerEndpointRegistry registry;
@@ -55,11 +59,23 @@ class BoletoEventDltRecoverer implements ConsumerRecordRecoverer {
                 .add(
                         "bpl.dlt.failure.time",
                         clock.instant().atOffset(ZoneOffset.UTC).toString().getBytes(StandardCharsets.UTF_8));
+        var replay = record.headers().lastHeader(KafkaDltReplay.REQUEST_HEADER);
+        if (replay != null && replay.value() != null && replay.value().length == 36) {
+            try {
+                var request = UUID.fromString(new String(replay.value(), StandardCharsets.US_ASCII));
+                producer.headers()
+                        .add(KafkaDltReplay.REQUEST_HEADER, request.toString().getBytes(StandardCharsets.US_ASCII));
+            } catch (IllegalArgumentException invalid) {
+                // Forward only a valid replay request identifier.
+            }
+        }
 
         Exception transferFailure = null;
         for (int attempt = 1; attempt <= DLT_ATTEMPTS; attempt++) {
             try {
-                kafka.send(producer).get(2500, TimeUnit.MILLISECONDS);
+                var receipt = kafka.send(producer).get(2500, TimeUnit.MILLISECONDS).getRecordMetadata();
+                LOGGER.info(
+                        "Dead-letter record published: partition={} offset={}", receipt.partition(), receipt.offset());
                 telemetry.count("kafka.consumer.dlt.published");
                 return;
             } catch (InterruptedException interrupted) {

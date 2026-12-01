@@ -9,6 +9,7 @@ Status: Preliminary draft for human review.
 | `EventoOutbox` | Durable Kafka delivery record containing a versioned, minimal lifecycle event, trace context, retry schedule and publication receipt. | Belongs to one boleto and one aggregate sequence. |
 | `BoletoAudit` | Immutable issuance or transition entry with technical origin, time, correlation and old/new state. | Belongs to one boleto and shares an event ID with its outbox record. |
 | `ProcessedBoletoEvent` | Consumer receipt and educational processing result. | Unique event ID makes repeat delivery harmless. |
+| `KafkaReplayAudit` | Manual replay request and latest publication outcome. | Request UUID identifies fixed DLT coordinates and source event. Broker acknowledgement is separate from the consumer receipt. |
 
 ## Invariants
 
@@ -36,3 +37,7 @@ V6 adds `created_at`, `updated_at`, `created_by` and `updated_by` to
 Boleto. BoletoRevision owns revision timestamp, actor and correlation.
 BoletoRevisionState is identified by boleto ID and revision ID, with a
 foreign key to BoletoRevision. See [technical audit scenarios](boleto-revisions.md).
+
+V9 records a replay request before Kafka publication. It stores the technical
+operator, DLT and source coordinates, event ID, and the latest attempt and
+confirmation separately. See the [manual replay specification](kafka-dlt-manual-replay.md).

@@ -28,7 +28,27 @@ class BoletoEventConsumer {
     @KafkaListener(topics = "${bpl.events.topic}", autoStartup = "${bpl.events.enabled}")
     @Transactional(timeout = 7)
     public void receive(ConsumerRecord<String, String> record) {
-        String message = record.value();
+        BoletoEvent event = parse(json, record.value());
+        int inserted =
+                jdbc.sql(
+                                """
+                                insert into processed_boleto_event (event_id, aggregate_id, event_type, processed_at)
+                                values (:event, :aggregate, :type, :now) on conflict (event_id) do nothing
+                                """)
+                        .param("event", event.eventId())
+                        .param("aggregate", event.aggregateId())
+                        .param("type", event.eventType())
+                        .param("now", clock.instant().atOffset(ZoneOffset.UTC))
+                        .update();
+        if (inserted == 0) {
+            telemetry.count("events.duplicates");
+        }
+    }
+
+    static BoletoEvent parse(ObjectMapper json, String message) {
+        if (message == null) {
+            throw new BoletoEventValidationException("MALFORMED_JSON", "Missing boleto event");
+        }
         BoletoEvent event;
         try {
             event = json.readValue(message, BoletoEvent.class);
@@ -46,19 +66,6 @@ class BoletoEventConsumer {
                 || event.correlationId().isBlank()) {
             throw new BoletoEventValidationException("INVALID_REQUIRED_FIELD", "Unsupported boleto event");
         }
-        int inserted =
-                jdbc.sql(
-                                """
-                                insert into processed_boleto_event (event_id, aggregate_id, event_type, processed_at)
-                                values (:event, :aggregate, :type, :now) on conflict (event_id) do nothing
-                                """)
-                        .param("event", event.eventId())
-                        .param("aggregate", event.aggregateId())
-                        .param("type", event.eventType())
-                        .param("now", clock.instant().atOffset(ZoneOffset.UTC))
-                        .update();
-        if (inserted == 0) {
-            telemetry.count("events.duplicates");
-        }
+        return event;
     }
 }

@@ -130,6 +130,37 @@ O processamento Kafka pode propagar `traceparent`. Veja
 [Observabilidade](../operacao/observabilidade.md) para seguir a correlação
 entre HTTP, publicação e consumo.
 
+## Reprocessamento manual da DLT
+
+Um operador com o escopo `ops:kafka-replay` pode solicitar o replay de um
+registro válido. A API lê o offset exato da DLT e valida origem, chave e
+identidade contra a auditoria do boleto. O Kafka recebe o valor e a chave
+originais. O consumidor continua deduplicando por `eventId`.
+O log operacional `Dead-letter record published` informa a partição e o
+offset na DLT para selecionar o registro, sem incluir o payload.
+
+O PostgreSQL registra o pedido antes da publicação. Uma confirmação registrada
+faz a repetição do mesmo pedido retornar o estado existente. Se a confirmação
+ficar ambígua, uma nova tentativa com o mesmo UUID pode publicar outra vez.
+O recibo continua único. Um novo envio à DLT pode carregar o UUID do replay
+para correlação. O sistema mantém o registro original no tópico até a
+retenção configurada.
+
+Os contadores `bpl.kafka.replay.accepted`, `bpl.kafka.replay.confirmed` e
+`bpl.kafka.replay.unconfirmed` distinguem pedidos persistidos, confirmações
+registradas e tentativas registradas sem confirmação do broker.
+`bpl.kafka.replay.rejected` conta as rejeições de emissão de replay que passam
+pelo controlador. A confirmação de consumo é consultada pelo recibo.
+
+Veja a [API operacional](./api.md#reprocessar-um-registro-do-tópico-de-falhas),
+o [ADR 003](../decisoes/outbox.md) e os cenários de teste na
+[especificação de replay](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/kafka-dlt-manual-replay.md).
+
+Em uma stack existente, reaplique o provisionamento Kafka com
+`docker compose run --build --rm kafka-provision` para conceder a leitura
+da DLT à aplicação. A autenticação do operador segue o
+[guia de segurança](../operacao/seguranca.md).
+
 ## Ciclo do Transactional Outbox
 
 A escolha do evento, a publicação e a atualização da linha ocorrem dentro

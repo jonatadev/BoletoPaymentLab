@@ -44,13 +44,17 @@ Veja [Docker](./docker.md), [eventos](../referencia/eventos.md) e
 [especificação e os cenários KAF-01 a KAF-12](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/kafka-security.md)
 registram a relação entre os controles e a preservação do fluxo do outbox.
 
-O tópico autorizado é `boleto.lifecycle.v1`. O grupo autorizado é
-`boleto-lab-educational`.
+Os tópicos autorizados são `boleto.lifecycle.v1` e
+`boleto.lifecycle.v1.dlt`. O grupo autorizado é `boleto-lab-educational`.
 
-| Identidade | Tópico | Grupo |
-| --- | --- | --- |
-| `svc-boleto-api` | `READ`, `WRITE` | `READ` |
-| `svc-kafka-ui` | `DESCRIBE` | `DESCRIBE` |
+| Identidade | Tópico principal | DLT | Grupo |
+| --- | --- | --- | --- |
+| `svc-boleto-api` | `READ`, `WRITE` | `READ`, `WRITE` | `READ` |
+| `svc-kafka-ui` | `DESCRIBE` | `DESCRIBE` | `DESCRIBE` |
+
+O comando de [replay manual](../referencia/eventos.md#reprocessamento-manual-da-dlt)
+usa a identidade da aplicação para ler um registro específico da DLT.
+O operador autentica na API com o escopo `ops:kafka-replay`.
 
 `READ` e `WRITE` implicam `DESCRIBE`. O produtor idempotente usa
 `WRITE` no tópico e preserva `acks=all`. O administrador e a identidade de
