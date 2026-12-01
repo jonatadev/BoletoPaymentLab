@@ -26,7 +26,7 @@ transações limitam disputas em mudanças de estado.
 
 Flyway lê as migrações compartilhadas em `src/main/resources/db/migration`
 e seleciona o diretório do SGBD em `src/main/resources/db/vendor`. As
-migrações V5, V7 e V8 são específicas de PostgreSQL. A V6 é compartilhada.
+migrações V5, V7 e V8 são específicas de PostgreSQL. V6 e V9 são compartilhadas.
 Em configurações locais antigas, remova a sobrescrita de
 `spring.flyway.locations` que aponta só para o diretório compartilhado,
 ou inclua os dois locais.
@@ -49,6 +49,7 @@ ou inclua os dois locais.
 | V6 | Campos de auditoria da entidade e tabelas de revisão do Hibernate Envers. |
 | V7 | Criação do esquema `analytics` e das views de leitura. |
 | V8 | Agrupamento da view `analytics.boleto_status` por status e data de emissão. |
+| V9 | Auditoria operacional `kafka_replay_audit` com UUID do pedido, identidade do operador, coordenadas Kafka e confirmação do broker. |
 
 A V5 cria um índice único na auditoria e verifica os registros existentes
 em uma transação. Use uma janela de manutenção. A espera por locks é limitada

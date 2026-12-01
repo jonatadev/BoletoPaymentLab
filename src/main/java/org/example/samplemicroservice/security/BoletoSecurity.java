@@ -66,6 +66,10 @@ class BoletoSecurity {
                             .requestMatchers(
                                     HttpMethod.GET, "/actuator/metrics", "/actuator/metrics/*", "/actuator/prometheus")
                             .hasAuthority("SCOPE_ops:metrics")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/ops/kafka/replays/*")
+                            .hasAuthority("SCOPE_ops:kafka-replay")
+                            .requestMatchers(HttpMethod.PUT, "/api/v1/ops/kafka/replays/*")
+                            .hasAuthority("SCOPE_ops:kafka-replay")
                             .requestMatchers(HttpMethod.POST, BOLETOS)
                             .hasAuthority("SCOPE_boletos:issue")
                             .requestMatchers(HttpMethod.GET, BOLETOS)

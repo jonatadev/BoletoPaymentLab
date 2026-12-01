@@ -78,6 +78,13 @@
       "attributes": {
         "include.in.token.scope": "true"
       }
+    },
+    {
+      "name": "ops:kafka-replay",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      }
     }
   ],
   "clients": [
@@ -158,6 +165,19 @@
         "boletos:cancel",
         "boletos:audit"
       ],
+      "optionalClientScopes": [],
+      "clientAuthenticatorType": "client-secret",
+      "fullScopeAllowed": false
+    },
+    {
+      "clientId": "boleto-replay-operator",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": ["bpl-audience", "ops:kafka-replay"],
       "optionalClientScopes": [],
       "clientAuthenticatorType": "client-secret",
       "fullScopeAllowed": false
