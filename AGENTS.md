@@ -16,6 +16,13 @@ Use English for repository content outside the Brazilian Portuguese portal.
 Use the requested language for conversation.
 Keep credentials and personal data out of fixtures, logs and version control.
 
+## Verification output
+
+- On Windows, prefer the Make verification targets documented in the README
+  for concise output. Inspect their ignored local logs only when needed to
+  diagnose a failure; use `VERBOSE=1` when full output is useful.
+- Run checks appropriate to the change and report failures and skipped checks.
+
 ## Technical documentation
 
 - Update the relevant pages in `docs-site/docs/` whenever contracts,
