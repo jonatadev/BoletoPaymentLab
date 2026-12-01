@@ -37,8 +37,9 @@ class LegacyDatabaseUpgradeTests extends PostgresIntegrationTest {
                         .schemas(schema)
                         .locations("classpath:db/migration", "classpath:db/vendor/postgresql")
                         .load();
-        assertThat(migration.migrate().migrationsExecuted).isEqualTo(7);
+        assertThat(migration.migrate().migrations).extracting(applied -> applied.version).contains("9");
         migration.validate();
+        assertThat(migration.info().pending()).isEmpty();
         try (var connection = DriverManager.getConnection(url, user, password);
                 var query =
                         connection.prepareStatement(
