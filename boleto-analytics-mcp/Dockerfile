@@ -6,6 +6,9 @@ RUN ./gradlew :boleto-analytics-mcp:bootJar --no-daemon
 
 FROM eclipse-temurin:25-jre
 
+LABEL org.opencontainers.image.title="BoletoAnalyticsMcp" \
+      org.opencontainers.image.description="Read-only analytics MCP server for Boleto Payment Lab"
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*

@@ -1,6 +1,5 @@
-# Optional local DefectDojo, independent of compose.yaml.
+# Optional local DefectDojo. Combine with compose.yaml, which provides PostgreSQL.
 # Adapted from the upstream docker-compose.yml of release 3.5.400.
-name: bpl-defectdojo
 
 x-django-image: &django-image
   image: defectdojo/defectdojo-django:3.5.400@sha256:a12f8fc37b7e2cb0b3d42d05d52f7d2dff9a8c9231f7311997f960f6e06dce29
@@ -10,28 +9,29 @@ x-django-environment: &django-environment
   DD_ALLOWED_HOSTS: 127.0.0.1,localhost
   DD_SITE_URL: http://127.0.0.1:${DD_PORT:-8088}
   DD_DATABASE_URL: postgresql://defectdojo:${DD_DATABASE_PASSWORD:?Set DD_DATABASE_PASSWORD in .env}@postgres:5432/defectdojo
-  DD_CELERY_BROKER_URL: redis://valkey:6379/0
-  DD_CACHE_URL: redis://valkey:6379/1
+  DD_CELERY_BROKER_URL: redis://defectdojo-valkey:6379/0
+  DD_CACHE_URL: redis://defectdojo-valkey:6379/1
   DD_SECRET_KEY: ${DD_SECRET_KEY:?Set DD_SECRET_KEY in .env}
   DD_CREDENTIAL_AES_256_KEY: ${DD_CREDENTIAL_AES_256_KEY:?Set DD_CREDENTIAL_AES_256_KEY in .env}
   DD_DATABASE_READINESS_TIMEOUT: "30"
 
 x-django-dependencies: &django-dependencies
-  initializer:
+  defectdojo-initializer:
     condition: service_completed_successfully
   postgres:
     condition: service_healthy
-  valkey:
+  defectdojo-valkey:
     condition: service_healthy
 
 services:
-  nginx:
+  defectdojo-nginx:
+    profiles: [defectdojo]
     image: defectdojo/defectdojo-nginx:3.5.400@sha256:70f4deca882229ae98ea050b7d5fec0ea9fa1d0d68624ac035d1b7cdeec29f08
     depends_on:
-      uwsgi:
+      defectdojo-uwsgi:
         condition: service_started
     environment:
-      DD_UWSGI_HOST: uwsgi
+      DD_UWSGI_HOST: defectdojo-uwsgi
       DD_UWSGI_PORT: "3031"
     ports:
       - "127.0.0.1:${DD_PORT:-8088}:8080"
@@ -39,7 +39,8 @@ services:
       - defectdojo_media:/usr/share/nginx/html/media
     mem_limit: 128m
 
-  uwsgi:
+  defectdojo-uwsgi:
+    profiles: [defectdojo]
     <<: *django-image
     depends_on: *django-dependencies
     entrypoint: [/entrypoint-uwsgi.sh]
@@ -51,14 +52,16 @@ services:
       - defectdojo_media:/app/media
     mem_limit: 1g
 
-  celerybeat:
+  defectdojo-celerybeat:
+    profiles: [defectdojo]
     <<: *django-image
     depends_on: *django-dependencies
     entrypoint: [/entrypoint-celery-beat.sh]
     environment: *django-environment
     mem_limit: 512m
 
-  celeryworker:
+  defectdojo-celeryworker:
+    profiles: [defectdojo]
     <<: *django-image
     depends_on: *django-dependencies
     entrypoint: [/entrypoint-celery-worker.sh]
@@ -69,11 +72,12 @@ services:
       - defectdojo_media:/app/media
     mem_limit: 768m
 
-  initializer:
+  defectdojo-initializer:
+    profiles: [defectdojo]
     <<: *django-image
     depends_on:
-      postgres:
-        condition: service_healthy
+      defectdojo-db-init:
+        condition: service_completed_successfully
     entrypoint: [/entrypoint-initializer.sh]
     environment:
       <<: *django-environment
@@ -85,23 +89,27 @@ services:
       DD_ADMIN_LAST_NAME: User
     mem_limit: 1g
 
-  postgres:
-    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+  # Creates the role and database on new and existing PostgreSQL volumes.
+  defectdojo-db-init:
+    profiles: [defectdojo]
+    image: postgres:17.12-bookworm
+    command: [psql, --no-psqlrc, --quiet, --file=/provision-defectdojo.sql]
     environment:
-      PGDATA: /var/lib/postgresql/data
-      POSTGRES_DB: defectdojo
-      POSTGRES_USER: defectdojo
-      POSTGRES_PASSWORD: ${DD_DATABASE_PASSWORD:?Set DD_DATABASE_PASSWORD in .env}
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DD_DATABASE_PASSWORD: ${DD_DATABASE_PASSWORD:?Set DD_DATABASE_PASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
-      - defectdojo_postgres:/var/lib/postgresql/data
-    healthcheck:
-      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U defectdojo -d defectdojo]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-    mem_limit: 512m
+      - ./infra/postgres/provision-defectdojo.sql:/provision-defectdojo.sql:ro
+    tmpfs: [/var/lib/postgresql/data]
+    mem_limit: 64m
 
-  valkey:
+  defectdojo-valkey:
+    profiles: [defectdojo]
     image: valkey/valkey:9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
     volumes:
       - defectdojo_valkey:/data
@@ -113,6 +121,5 @@ services:
     mem_limit: 128m
 
 volumes:
-  defectdojo_postgres:
   defectdojo_media:
   defectdojo_valkey:

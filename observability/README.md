@@ -61,8 +61,9 @@ to the repository.
 
 `observability/alloy/config.alloy` preserves the existing scrape and remote-write
 behavior. The Docker Compose volume in `compose.alloy.yaml` points to this
-versioned file. The Tempo overlay loads the same file together with
-`traces.alloy`. Credentials continue to be supplied through environment
+versioned file. One Alloy container loads every file in `/etc/bpl-alloy`. The
+Tempo overlay adds `traces.alloy` and the Database Observability overlay adds
+`database.alloy`. Credentials continue to be supplied through environment
 variables from `.env`, which is ignored by Git.
 
 ## Validation

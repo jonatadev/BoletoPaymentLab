@@ -55,7 +55,7 @@ pela linha de comando:
 
 ## Iniciar a API em contêiner
 
-A imagem local usa o nome `boleto-payment-lab:local`. O Docker exige nomes
+A imagem local usa o nome `boleto-payment-lab/api:local`. O Docker exige nomes
 de repositório em minúsculas, enquanto a identidade da aplicação permanece
 `BoletoPaymentLab`.
 
@@ -68,7 +68,7 @@ valor de `$issuer` e deixe a porta da API livre.
 $issuer = 'http://127.0.0.1:8180/realms/boleto-lab'
 $jwks = 'http://keycloak:8080/realms/boleto-lab/protocol/openid-connect/certs'
 docker compose --profile app run --build --rm --service-ports `
-  -e "BPL_OIDC_ISSUER=$issuer" -e "BPL_OIDC_JWKS=$jwks" boleto-payment-lab
+  -e "BPL_OIDC_ISSUER=$issuer" -e "BPL_OIDC_JWKS=$jwks" api
 ```
 
 O comando usa o perfil Spring `platform` e depende do lote

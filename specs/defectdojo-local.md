@@ -1,6 +1,7 @@
 # Local DefectDojo for dependency findings
 
-Status: Approved for implementation on 2026-12-02.
+Status: Approved for implementation on 2026-12-02. Decision 2 was revised on the
+same day by the [single Docker stack](docker-stack.md) specification.
 
 ## Traceability
 
@@ -29,8 +30,9 @@ CI report artifact ----+
 
 1. Dependency-Check also writes XML, the only format DefectDojo's
    `Dependency Check Scan` parser reads. HTML and JSON remain.
-2. `compose.defectdojo.yaml` is a separate Compose project, `bpl-defectdojo`,
-   with its own database and volumes. It is never combined with `compose.yaml`.
+2. `compose.defectdojo.yaml` is an overlay of `compose.yaml`. DefectDojo uses its
+   own database and role on the shared PostgreSQL 17 server, and its own media
+   and Valkey volumes. It replaces the separate `bpl-defectdojo` project.
 3. DefectDojo is pinned to 3.5.400 by image digest and pulled from Docker Hub.
    The vendor registry used by the upstream Compose file retains pull records
    for up to 13 months and may use them for commercial contact.
@@ -54,6 +56,8 @@ CI report artifact ----+
   The local limits are lower and intended for one user and one project. The
   stack used about 770 MiB idle and 805 MiB right after an import on 2026-12-02.
   Peak use during an import was not measured.
+- DefectDojo and the application share a PostgreSQL server, so a server restart
+  interrupts both.
 - The API token grants the permissions of the user who created it. Keep it in
   the ignored `.env` file.
 - Dependabot does not update the pinned images. Review new releases manually.

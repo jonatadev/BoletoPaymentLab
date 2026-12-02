@@ -161,8 +161,9 @@ da organização.
 
 O Dependency-Check gera relatórios HTML, JSON e XML, que não guardam a decisão
 tomada sobre cada achado. O DefectDojo, na edição open source, mantém esse
-histórico. Ele é opcional, roda somente na sua máquina e fica separado da
-aplicação. O CI não envia dados para ele.
+histórico. Ele é opcional e roda somente na sua máquina. Usa o mesmo servidor
+PostgreSQL da aplicação, com banco e usuário próprios. O CI não envia dados para
+ele.
 
 ```mermaid
 flowchart LR
@@ -176,13 +177,15 @@ flowchart LR
 ```
 
 1. Preencha as variáveis `DD_*` do `.env.example` no arquivo `.env`, com valores
-   aleatórios formados por letras e números.
+   aleatórios formados por letras e números. Acrescente `compose.defectdojo.yaml`
+   a [`COMPOSE_FILE`](./docker.md#arquivos-e-perfis).
 2. Execute `make defectdojo-up`. A primeira execução baixa as imagens e prepara o
    banco, o que pode levar vários minutos.
 3. Entre em `http://127.0.0.1:8088`, crie uma chave da API v2 no menu do usuário e
    grave-a em `DEFECTDOJO_API_TOKEN`, no `.env`.
 4. Execute `make security-check` e depois `make defectdojo-import`.
-5. Ao terminar, execute `make defectdojo-down`. Os dados permanecem nos volumes.
+5. Ao terminar, execute `make defectdojo-down`. Ele para só o DefectDojo. Os dados
+   permanecem no banco `defectdojo`.
 
 Cada importação atualiza o mesmo teste: achados novos são abertos, e os que
 saíram do relatório são fechados. Por isso, importe sempre o relatório completo

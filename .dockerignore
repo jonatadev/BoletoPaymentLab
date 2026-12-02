@@ -8,3 +8,4 @@ build
 docs-site/node_modules
 docs-site/build
 src/main/resources/application-local.yaml
+backups

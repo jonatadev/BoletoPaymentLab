@@ -34,11 +34,15 @@ verify-fast:
 verify:
 	@$(RUN) -Task verify
 
+# Requires compose.defectdojo.yaml in COMPOSE_FILE. PostgreSQL is shared, so
+# defectdojo-down stops only the DefectDojo containers.
+DEFECTDOJO_APP = defectdojo-nginx defectdojo-uwsgi defectdojo-celeryworker defectdojo-celerybeat
+
 defectdojo-up:
-	docker compose -f compose.defectdojo.yaml up -d
+	docker compose --profile defectdojo up -d $(DEFECTDOJO_APP)
 
 defectdojo-down:
-	docker compose -f compose.defectdojo.yaml down
+	docker compose --profile defectdojo stop $(DEFECTDOJO_APP) defectdojo-valkey
 
 defectdojo-import:
 	@powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/defectdojo-import.ps1

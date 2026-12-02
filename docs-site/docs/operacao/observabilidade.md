@@ -74,12 +74,12 @@ Use os dados da conexão OTLP para preencher o `.env` local:
 | `GRAFANA_CLOUD_OTLP_USER` | ID de instância indicado na conexão OTLP. |
 | `GRAFANA_CLOUD_TRACES_TOKEN` | Token de Cloud Access Policy limitado à stack com `traces:write`. |
 
-No PowerShell, a partir da raiz:
+Acrescente `compose.tempo.yaml` depois de `compose.alloy.yaml` em
+[`COMPOSE_FILE`](./docker.md#arquivos-e-perfis). No PowerShell, a partir da raiz:
 
 ```powershell
-$stack = @('-f', 'compose.yaml', '-f', 'compose.alloy.yaml', '-f', 'compose.tempo.yaml', '--profile', 'app')
-docker compose @stack config --quiet
-docker compose @stack up -d --build boleto-payment-lab alloy
+docker compose config --quiet
+docker compose --profile app --profile observability up -d --build api alloy
 ```
 
 O perfil ativo continua coletando métricas por Prometheus. A aplicação envia
@@ -165,13 +165,12 @@ O Alloy consulta `http://keycloak:9000/metrics` pela rede interna do Compose.
 A porta de gerenciamento `9000` não é publicada no host.
 
 Ao atualizar uma stack em execução, aplique o overlay ao Keycloak e reinicie
-o Alloy para carregar a configuração. Inclua os overlays ativos, como
-`compose.tempo.yaml`, na mesma ordem usada para iniciar a stack.
+o Alloy para carregar a configuração. Os overlays ativos vêm de
+[`COMPOSE_FILE`](./docker.md#arquivos-e-perfis).
 
 ```powershell
-$files = @('-f', 'compose.yaml', '-f', 'compose.alloy.yaml')
-docker compose @files --profile app up -d --no-deps keycloak
-docker compose @files --profile app restart alloy
+docker compose up -d --no-deps keycloak
+docker compose --profile observability restart alloy
 ```
 
 No Grafana, abra **Keycloak Overview** e selecione a fonte Prometheus da
@@ -183,8 +182,8 @@ concessão. A coleta não inclui credenciais, tokens ou o corpo das requisiçõe
 
 ### Metadados do PostgreSQL
 
-O coletor opcional `alloy-db` consulta os catálogos do PostgreSQL e envia ao
-Loki metadados como nomes de tabelas, colunas e índices. A conta de
+Com `compose.database-observability.yaml`, o mesmo contêiner `alloy` consulta os
+catálogos do PostgreSQL e envia ao Loki metadados como nomes de tabelas, colunas e índices. A conta de
 monitoramento usa `pg_monitor` e continua sem permissão de leitura nas tabelas
 de negócio. No Grafana Cloud, abra **Database Observability > Queries overview**
 e confira **Tables** em um intervalo que inclua um ciclo de coleta.
@@ -214,13 +213,13 @@ traces ao Jaeger por OTLP e o Alloy encaminha as métricas por HTTPS.
    | `GRAFANA_CLOUD_METRICS_TOKEN` | Novo token de Access Policy restrito à stack e a `metrics:write`. Revogue o token exposto anteriormente. |
    | `BPL_METRICS_CLIENT_SECRET` | Segredo local do cliente `boleto-metrics` no Keycloak. O Alloy solicita e renova o JWT com o escopo `ops:metrics`. |
 
-3. Na raiz do projeto, execute no PowerShell:
+3. Acrescente `compose.alloy.yaml` a [`COMPOSE_FILE`](./docker.md#arquivos-e-perfis).
+   Na raiz do projeto, execute no PowerShell:
 
    ```powershell
-   $stack = @('-f', 'compose.yaml', '-f', 'compose.alloy.yaml', '--profile', 'app')
-   docker compose @stack config --quiet
-   docker compose @stack up -d --build alloy
-   docker compose @stack ps
+   docker compose config --quiet
+   docker compose --profile app --profile observability up -d --build api alloy
+   docker compose --profile app --profile observability ps
    ```
 
 4. No Grafana **Explore**, selecione a fonte Prometheus da stack e consulte
@@ -229,7 +228,7 @@ traces ao Jaeger por OTLP e o Alloy encaminha as métricas por HTTPS.
    Valor **0** indica que o coletor alcançou o destino de escrita, mas a coleta
    da API falhou. Verifique o cliente, escopo, emissor e a prontidão da API.
    Se a série estiver ausente, confira o intervalo de tempo, o host, a instância
-   e a permissão de escrita. Consulte `docker compose @stack logs --tail 50 alloy`.
+   e a permissão de escrita. Consulte `docker compose --profile observability logs --tail 50 alloy`.
 
 O Alloy opera pela rede interna, sem publicar portas. Cada scrape tem intervalo
 de 30 s, timeout de 10 s e limites de 15 mil amostras e 32 labels por série.
@@ -239,8 +238,8 @@ transitórias. O volume `alloy-data` preserva o WAL após reinícios. A retenç�
 é limitada e interrupções prolongadas podem causar perda de amostras.
 O volume e a cardinalidade das séries afetam disco local e custos na stack.
 
-Use `docker compose @stack stop alloy` para pausar a ingestão. Para rotacionar
-credenciais, atualize o ambiente e execute `docker compose @stack up -d --no-deps --force-recreate alloy`.
+Use `docker compose --profile observability stop alloy` para pausar a ingestão. Para rotacionar
+credenciais, atualize o ambiente e execute `docker compose --profile observability up -d --no-deps --force-recreate alloy`.
 Restrinja o acesso ao arquivo local e ao daemon Docker, que pode inspecionar
 o ambiente do contêiner. Use `config --quiet` para validar sem imprimir segredos.
 

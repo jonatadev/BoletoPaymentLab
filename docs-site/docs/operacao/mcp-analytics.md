@@ -63,7 +63,7 @@ em arquivos versionados.
 4. Execute `./gradlew :boleto-analytics-mcp:bootRun` ou use o perfil Compose:
 
    ```powershell
-   docker compose --profile mcp up --build boleto-analytics-mcp
+   docker compose --profile mcp up --build analytics-mcp
    ```
 
 O perfil expõe a porta apenas em loopback. Para acesso fora da máquina, é

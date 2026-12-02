@@ -1,5 +1,6 @@
+# Overlay of compose.yaml. Start the collector with --profile observability.
 services:
-  boleto-payment-lab:
+  api:
     environment:
       SPRING_PROFILES_ACTIVE: platform,observability
       BPL_OIDC_ISSUER: http://127.0.0.1:${KEYCLOAK_PORT:-8180}/realms/boleto-lab
@@ -11,26 +12,25 @@ services:
       KC_HTTP_METRICS_SLOS: "5,10,25,50,100,250,500,1000,2500,5000,10000"
 
   alloy:
-    profiles: [app]
+    profiles: [observability]
     image: grafana/alloy:v1.22.0
-    command:
-      - run
-      - --storage.path=/var/lib/alloy/data
-      - /etc/alloy/config.alloy
+    # Alloy loads every file in this directory; other overlays add their own.
+    command: [run, --storage.path=/var/lib/alloy/data, /etc/bpl-alloy]
     environment:
       BPL_METRICS_CLIENT_SECRET: ${BPL_METRICS_CLIENT_SECRET:?Set the local boleto-metrics client secret}
       GRAFANA_CLOUD_PROM_HOST: ${GRAFANA_CLOUD_PROM_HOST:?Set the Grafana Cloud Prometheus hostname}
       GRAFANA_CLOUD_PROM_USER: ${GRAFANA_CLOUD_PROM_USER:?Set the metrics instance ID}
       GRAFANA_CLOUD_METRICS_TOKEN: ${GRAFANA_CLOUD_METRICS_TOKEN:?Set a new metrics:write token}
     depends_on:
-      boleto-payment-lab:
+      api:
         condition: service_started
+        required: false
       keycloak:
         condition: service_started
     volumes:
-      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./observability/alloy/config.alloy:/etc/bpl-alloy/config.alloy:ro
       - alloy-data:/var/lib/alloy/data
-    mem_limit: 384m
+    mem_limit: 512m
     restart: unless-stopped
 
 volumes:
