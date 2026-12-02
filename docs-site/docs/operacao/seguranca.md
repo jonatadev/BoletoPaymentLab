@@ -140,8 +140,9 @@ O repositório usa cinco controles complementares:
   pushes de `main`; uma falha indica possível segredo e deve ser investigada,
   removida e rotacionada se for real.
 - **OWASP Dependency-Check** procura vulnerabilidades conhecidas nas dependências
-  Gradle em `main`, PRs, execução semanal e manual. Os achados são informativos;
-  somente erros da análise reprovam o job.
+  Gradle em execução semanal e manual, fora dos PRs e pushes. Ao adicionar ou
+  atualizar uma dependência, execute `make security-check`. Os achados são
+  informativos; somente erros da análise reprovam o job.
 - [SECURITY.md](https://github.com/jonatadev/BoletoPaymentLab/security/policy)
   explica como reportar vulnerabilidades de forma privada.
 

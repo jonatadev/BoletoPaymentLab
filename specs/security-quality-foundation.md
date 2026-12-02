@@ -78,3 +78,9 @@ and GitHub settings that maintainers must enable manually.
 - OWASP Dependency-Check was outside this scope and was added later. Its
   findings can be triaged as described in
   [Local DefectDojo for dependency findings](defectdojo-local.md).
+- Since 2026-12-02, Dependency-Check runs weekly and on manual dispatch only.
+  Running it on every pull request and push took 4 to 8 minutes each time for
+  informational findings. A vulnerable dependency can therefore be merged
+  before the next scan; `make security-check` covers dependency changes.
+- PENDENTE: before production, run the scan for each release and define the
+  severity that blocks it.
