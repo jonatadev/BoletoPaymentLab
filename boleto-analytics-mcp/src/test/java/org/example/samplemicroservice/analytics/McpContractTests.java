@@ -42,7 +42,7 @@ import org.springframework.test.web.servlet.MockMvc;
 class McpContractTests {
     private static final String ISSUER = "https://issuer.example.test";
     private static final String AUDIENCE = "boleto-analytics-mcp";
-    private static final String RESOURCE = "http://127.0.0.1:8090";
+    private static final String RESOURCE = "https://analytics.example.test";
     private static final RSAKey KEY = key();
     private static final HttpServer JWKS = jwks();
     private static final String INITIALIZE =
@@ -64,7 +64,6 @@ class McpContractTests {
         registry.add("mcp.analytics.auth-audience", () -> AUDIENCE);
         registry.add("mcp.oauth.enabled", () -> true);
         registry.add("mcp.oauth.resource", () -> RESOURCE);
-        registry.add("mcp.oauth.tunnel-discovery", () -> true);
     }
 
     @Test
@@ -103,7 +102,7 @@ class McpContractTests {
 
     @ParameterizedTest
     @ValueSource(strings = {"/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"})
-    void shouldPublishTheSameTunnelDiscoveryMetadata(String path) throws Exception {
+    void shouldPublishProtectedResourceMetadata(String path) throws Exception {
         mvc.perform(get(path))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resource").value(RESOURCE))

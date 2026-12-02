@@ -23,7 +23,7 @@ flowchart LR
 O contexto apresenta as interfaces do laboratório e o provedor de identidade.
 Consulte a [referência REST](../referencia/api.md) e os
 [fluxos de autenticação](../operacao/seguranca.md). Para clientes MCP externos,
-veja o [fluxo OAuth da integração](../operacao/mcp-analytics.md#como-conectar-o-boleto-analytics-mcp-ao-chatgpt).
+veja [como conectar um cliente MCP](../operacao/mcp-analytics.md#clientes-mcp).
 
 ## C2 · Aplicações e serviços
 
@@ -57,7 +57,7 @@ PostgreSQL. O relé publica o evento posteriormente quando habilitado.
 | API REST | JVM no host ou contêiner com perfil Compose `app`. | `settings.gradle.kts`, `BoletoPaymentLabApplication`, `BoletoController` e `compose.yaml`. |
 | PostgreSQL | Persistência da API e leitura analítica do MCP. | `application.yaml`, migrações em `src/main/resources/db/migration/` e `AnalyticsRepository`. |
 | Kafka | O perfil Spring `platform` habilita eventos por padrão. O Compose base sobe o broker e o provisionador. | `application-platform.yaml`, `infra/kafka/server.properties`, `KafkaSecurity.java` e `compose.yaml`. |
-| Keycloak | Emissor local de JWT. O overlay de ChatGPT tem um emissor dedicado ao MCP. | `BoletoSecurity`, `AnalyticsSecurity`, `compose.yaml` e `compose.chatgpt.yaml`. |
+| Keycloak | Emissor local de JWT para a API e o MCP, com audiências distintas. | `BoletoSecurity`, `AnalyticsSecurity` e `compose.yaml`. |
 | Jaeger | Destino do OTLP quando a exportação está ativa. | `application-platform.yaml`, `application.yaml` e `compose.yaml`. |
 | MCP analítico | Módulo Gradle independente e perfil Compose opcional `mcp`. | `settings.gradle.kts`, `BoletoAnalyticsMcpApplication`, `AnalyticsRepository` e `compose.yaml`. |
 | Provisionador e Kafbat UI | O provisionador executa uma vez na inicialização. A UI de metadados é opcional. | `compose.yaml` e `infra/kafka/KafkaSecurity.java`. |

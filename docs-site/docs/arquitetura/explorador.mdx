@@ -25,8 +25,8 @@ e componentes opcionais como Kafbat UI, MCP e o Keycloak isolado.
   recebe do Kafka e registra o evento processado no PostgreSQL. Ambos usam
   [SCRAM-SHA-512 sobre TLS](../operacao/kafka-seguro.md).
 - **MCP.** O [processo analítico](../operacao/mcp-analytics.md) consulta
-  views no PostgreSQL com uma role leitora. O Keycloak isolado atende ao
-  overlay ChatGPT. Na instalação local, o MCP usa o Keycloak padrão.
+  views no PostgreSQL com uma role leitora. O MCP valida tokens do Keycloak
+  local com audiência própria e escopo `analytics:read`.
 - **Observabilidade.** A instrumentação exporta spans ao Jaeger por
   [OTLP/HTTP](../operacao/observabilidade.md) quando a exportação está habilitada.
 
