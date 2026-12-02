@@ -19,7 +19,7 @@ flowchart TB
 | Nível | Tarefa Gradle | Dependências | Escopo atual |
 | --- | --- | --- | --- |
 | Unitário da API | `:test` | Nenhuma infraestrutura externa | validação de emissão, estado do boleto, tipos de eventos e renderização de documento. Mockito é usado apenas no colaborador de renderização. |
-| Integração | `integrationTest` | Spring, PostgreSQL e Kafka descartáveis | HTTP interno, Flyway, JPA, auditoria, idempotência, Outbox, deduplicação de eventos e concorrência. |
+| Integração | `integrationTest` | Spring, PostgreSQL, Kafka e Keycloak descartáveis | HTTP interno, autorização OAuth2, Flyway, JPA, auditoria, idempotência, Outbox, deduplicação de eventos e concorrência. |
 | Contrato e integração do MCP | `:boleto-analytics-mcp:test` | Spring e PostgreSQL descartável | contrato MCP, validação de JWT e consultas com papel de leitura. |
 
 Não há atualmente cliente HTTP externo de negócio. Por isso, WireMock não é uma dependência do projeto: a verificação de JWKS usa um servidor JDK local e não simula uma integração bancária inexistente.
@@ -33,6 +33,13 @@ o esquema de negócio e um `analytics` nesse banco, isolando também as
 views analíticas entre cenários. O módulo MCP tem seu próprio PostgreSQL
 descartável. Por padrão, o teste do Outbox também inicia um Kafka
 `apache/kafka:4.2.2`.
+
+A maioria dos testes assina os JWTs com uma chave gerada na própria JVM.
+`KeycloakRealmTests` inicia `quay.io/keycloak/keycloak:26.8.2` e importa
+`infra/keycloak/boleto-lab-realm.json` para conferir os tokens reais. O Keycloak
+gera os segredos dos clientes na importação, e o teste usa uma senha
+administrativa aleatória. Ao adicionar um cliente ao realm, inclua-o nesse teste.
+Ao adicionar uma rota protegida, inclua-a na tabela de `ApiAuthorizationTests`.
 
 Os testes recebem a URL JDBC do Testcontainers e o PostgreSQL descartável
 é parado ao encerrar a JVM, sem reutilização persistente. O banco de

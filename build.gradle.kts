@@ -100,6 +100,7 @@ val integrationTestTask = tasks.register<Test>("integrationTest") {
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     testClassesDirs = integrationTest.output.classesDirs
     classpath = integrationTest.runtimeClasspath
+    inputs.file("infra/keycloak/boleto-lab-realm.json").withPathSensitivity(PathSensitivity.RELATIVE)
     shouldRunAfter(tasks.test)
     useJUnitPlatform()
 }

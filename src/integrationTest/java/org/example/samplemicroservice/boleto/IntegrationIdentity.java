@@ -86,17 +86,31 @@ public final class IntegrationIdentity implements AutoCloseable {
     }
 
     public String token(String scopes, String audience) throws Exception {
-        var token =
-                new SignedJWT(
-                        new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(),
-                        new JWTClaimsSet.Builder()
-                                .issuer(ISSUER)
-                                .audience(audience)
-                                .subject("synthetic-client")
-                                .expirationTime(Date.from(Instant.now().plusSeconds(300)))
-                                .claim("scope", scopes)
-                                .build());
-        token.sign(new RSASSASigner(key));
+        return sign(claims(scopes, audience).build(), key);
+    }
+
+    /** Valid claims that a test can change before signing. */
+    public static JWTClaimsSet.Builder claims(String scopes, String audience) {
+        return new JWTClaimsSet.Builder()
+                .issuer(ISSUER)
+                .audience(audience)
+                .subject("synthetic-client")
+                .expirationTime(Date.from(Instant.now().plusSeconds(300)))
+                .claim("scope", scopes);
+    }
+
+    public String sign(JWTClaimsSet claims) throws Exception {
+        return sign(claims, key);
+    }
+
+    /** Signs with a key absent from the JWKS, under the identifier of the published key. */
+    public String signWithUnknownKey(JWTClaimsSet claims) throws Exception {
+        return sign(claims, new RSAKeyGenerator(2048).keyID(key.getKeyID()).generate());
+    }
+
+    private static String sign(JWTClaimsSet claims, RSAKey signer) throws Exception {
+        var token = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(signer.getKeyID()).build(), claims);
+        token.sign(new RSASSASigner(signer));
         return token.serialize();
     }
 

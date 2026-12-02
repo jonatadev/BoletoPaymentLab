@@ -55,6 +55,8 @@ at-least-once across PostgreSQL and Kafka.
 | S20 | Missing or invalid JWT returns 401, insufficient scopes return 403, and an authorized request succeeds. |
 | S21 | In the observability profile, Prometheus scraping requires ops:metrics. Count committed issuances, payments and cancellations once per transition. Replays, rejected transitions and rolled-back writes do not increase completion counters. Expose operation timings and the unpublished outbox backlog without identifiers. A traced request correlates logs and spans. API success is independent of an unavailable OTLP exporter. |
 
+[SEC-S01–SEC-S05](../oauth2-authorization-tests.md) detail the S20 authorization tests.
+
 See [S22–S25](../boleto-revisions.md) for technical entity revisions.
 
 S21 distributed tracing also covers a synthetic HTTP issuance. Follow its sampled

@@ -82,7 +82,9 @@ Invoke-RestMethod "$issuer/.well-known/openid-configuration" |
 Veja o [guia do MCP](./mcp-analytics.md) para Authorization Code com
 PKCE e `analytics:read`, e o
 [cenário S20](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/usecases/UC-BPL-002-boleto-lifecycle.md)
-para os critérios de autorização da API.
+para os critérios de autorização da API. Os
+[testes de autorização](../inicio/testes.md) verificam o escopo de cada rota e os
+tokens emitidos pelo realm versionado.
 
 ## Diagnosticar acesso
 
