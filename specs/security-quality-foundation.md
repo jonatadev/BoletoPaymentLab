@@ -40,7 +40,8 @@ manual Gradle build suitable for both Gradle modules. Permissions are
 Rename/evolve the existing `gitleaks.yaml` rather than duplicate it. It scans
 PR commit ranges, full history for `main` pushes, and full history on manual
 dispatch. It retains the pinned image digest, redacts findings and uses
-least-privilege permissions. No custom allowlist is proposed.
+least-privilege permissions. No custom allowlist is proposed. The image download
+is retried up to three times; a failed scan is not.
 
 ### S-QF-04 Security policy
 
