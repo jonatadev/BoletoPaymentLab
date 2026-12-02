@@ -469,6 +469,41 @@ class BoletoPostgresTests extends PostgresIntegrationTest {
         assertThat(countFor(customer)).isZero();
     }
 
+    @Test
+    void shouldLeaveBoletosUnchangedWhenScopeIsInsufficient() throws Exception {
+        String customer = "customer-insufficient-scope";
+        String id = field(post(key(), body(customer, "10", DUE_DATE)), "id");
+
+        assertProblem(
+                postWithScopes(
+                        "", "boletos:read boletos:list boletos:pay boletos:cancel", body(customer, "20", DUE_DATE)),
+                403,
+                "FORBIDDEN");
+        assertProblem(
+                postWithScopes("/" + id + "/payments", "boletos:issue boletos:read boletos:cancel", ""),
+                403,
+                "FORBIDDEN");
+        assertProblem(
+                postWithScopes("/" + id + "/cancellations", "boletos:issue boletos:read boletos:pay", ""),
+                403,
+                "FORBIDDEN");
+
+        assertThat(countFor(customer)).isEqualTo(1);
+        assertThat(field(get("/" + id), "status")).isEqualTo("EMITIDO");
+        assertThat(eventCount(UUID.fromString(id))).isEqualTo(1);
+    }
+
+    private HttpResponse<byte[]> postWithScopes(String suffix, String scopes, String body) throws Exception {
+        return client.send(
+                raw(suffix)
+                        .header("Authorization", "Bearer " + identity.token(scopes, "boleto-api"))
+                        .header("Content-Type", "application/json")
+                        .header("Idempotency-Key", key())
+                        .POST(HttpRequest.BodyPublishers.ofString(body))
+                        .build(),
+                HttpResponse.BodyHandlers.ofByteArray());
+    }
+
     private HttpResponse<byte[]> authenticatedGet(String token) throws Exception {
         var builder = raw("");
         if (token != null) {
