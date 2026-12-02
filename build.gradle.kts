@@ -10,7 +10,7 @@ plugins {
 }
 
 dependencyCheck {
-    formats = listOf("HTML", "JSON")
+    formats = listOf("HTML", "JSON", "XML")
     outputDirectory = layout.buildDirectory.dir("reports/dependency-check")
     failBuildOnCVSS = 11.0f
     failOnError = true

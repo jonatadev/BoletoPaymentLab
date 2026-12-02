@@ -128,7 +128,7 @@ sequenceDiagram
 
 ## Segurança e qualidade no GitHub
 
-O repositório usa quatro controles complementares:
+O repositório usa cinco controles complementares:
 
 - **Dependabot** abre PRs semanais para dependências Gradle, actions e imagens
   Docker. Atualizações major permanecem separadas e nunca sofrem merge
@@ -139,6 +139,9 @@ O repositório usa quatro controles complementares:
 - **Gitleaks** verifica o intervalo de commits do PR e todo o histórico nos
   pushes de `main`; uma falha indica possível segredo e deve ser investigada,
   removida e rotacionada se for real.
+- **OWASP Dependency-Check** procura vulnerabilidades conhecidas nas dependências
+  Gradle em `main`, PRs, execução semanal e manual. Os achados são informativos;
+  somente erros da análise reprovam o job.
 - [SECURITY.md](https://github.com/jonatadev/BoletoPaymentLab/security/policy)
   explica como reportar vulnerabilidades de forma privada.
 
@@ -152,3 +155,41 @@ Vulnerability Reporting. Regras de proteção de branch podem exigir os checks
 **CodeQL Java/Kotlin analysis** e **Scan committed history**. A disponibilidade
 de alguns recursos depende da visibilidade do repositório, plano e permissões
 da organização.
+
+## Triagem de dependências com DefectDojo
+
+O Dependency-Check gera relatórios HTML, JSON e XML, que não guardam a decisão
+tomada sobre cada achado. O DefectDojo, na edição open source, mantém esse
+histórico. Ele é opcional, roda somente na sua máquina e fica separado da
+aplicação. O CI não envia dados para ele.
+
+```mermaid
+flowchart LR
+  accTitle: Importação do Dependency-Check no DefectDojo local
+  accDescr: O relatório XML vem da análise local ou do artefato do CI. Um comando local o envia ao DefectDojo em 127.0.0.1, onde os achados são triados.
+  L[make security-check] --> X[Relatório XML]
+  C[Artefato do GitHub Actions] -->|download manual| X
+  X --> I[make defectdojo-import]
+  I -->|API com token| D[DefectDojo em 127.0.0.1:8088]
+  D --> T[Triagem dos achados]
+```
+
+1. Preencha as variáveis `DD_*` do `.env.example` no arquivo `.env`, com valores
+   aleatórios formados por letras e números.
+2. Execute `make defectdojo-up`. A primeira execução baixa as imagens e prepara o
+   banco, o que pode levar vários minutos.
+3. Entre em `http://127.0.0.1:8088`, crie uma chave da API v2 no menu do usuário e
+   grave-a em `DEFECTDOJO_API_TOKEN`, no `.env`.
+4. Execute `make security-check` e depois `make defectdojo-import`.
+5. Ao terminar, execute `make defectdojo-down`. Os dados permanecem nos volumes.
+
+Cada importação atualiza o mesmo teste: achados novos são abertos, e os que
+saíram do relatório são fechados. Por isso, importe sempre o relatório completo
+mais recente. Um achado não prova que a falha é explorável; registre a análise
+antes de marcá-lo como falso positivo ou risco aceito.
+
+A documentação do DefectDojo recomenda 8 GB de memória para um servidor. Com
+menos, pare outros contêineres antes de iniciá-lo. O download do relatório do CI
+está no [README](https://github.com/jonatadev/BoletoPaymentLab/blob/main/README.md),
+e as decisões estão na
+[especificação](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/defectdojo-local.md).

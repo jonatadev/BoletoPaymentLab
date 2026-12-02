@@ -330,13 +330,14 @@ Run `make security-check` on Windows or
 `./gradlew dependencyCheckAggregate -Dorg.gradle.jvmargs=-Xmx2g --rerun-tasks` on other
 platforms. The scan requires sufficient memory for a 2 GiB Gradle heap.
 Reports are written to
-`build/reports/dependency-check/` as HTML and JSON. Review findings and their
+`build/reports/dependency-check/` as HTML, JSON and XML. Review findings and their
 applicability; a match is not proof of exploitability, and missing findings do
 not guarantee safety. This scan does not cover npm dependencies or images.
 
 An NVD API key is strongly recommended for updates. Request one from
 <https://nvd.nist.gov/developers/request-an-api-key> and provide it through the
-`NVD_API_KEY` environment variable; never commit or print it. For GitHub
+`NVD_API_KEY` environment variable; never commit or print it. On Windows,
+`make security-check` also reads it from the ignored `.env` file. For GitHub
 Actions, add a repository secret with that name. Fork pull requests do not
 receive repository secrets and run without a key, so updates may take longer
 or fail due to rate limits. A failed or timed-out scan is not a clean report.
@@ -347,6 +348,37 @@ fail the job. The workflow uploads generated reports even if the scan fails.
 Do not add broad suppressions; review any false-positive suppression
 individually. The NVD database is cached locally by Dependency-Check; the
 initial download requires internet access and can take considerable time.
+
+### Triage findings in a local DefectDojo
+
+The open source edition of [DefectDojo](https://docs.defectdojo.com/) can keep
+the history and triage of these findings. It runs only on your machine, and CI
+does not send data to it. See the
+[specification](specs/defectdojo-local.md) for decisions and limits.
+
+1. Set the `DD_*` variables from `.env.example` in the ignored `.env` file. Use
+   unique random values with letters and digits.
+2. Run `make defectdojo-up`. The first start downloads the images and prepares
+   the database, which can take several minutes. DefectDojo recommends 8 GB of
+   memory for a server; with less, stop other containers first.
+3. Sign in at <http://127.0.0.1:8088> with `DD_ADMIN_USER` and
+   `DD_ADMIN_PASSWORD`. Create an API v2 key from the user menu and set it as
+   `DEFECTDOJO_API_TOKEN` in `.env`.
+4. Run `make security-check`, then `make defectdojo-import`.
+5. Run `make defectdojo-down` when finished. Findings remain in Docker volumes.
+
+To import a report produced by CI, download the `dependency-check-reports`
+artifact of the workflow run and pass its XML file:
+
+```powershell
+gh run download <run-id> -n dependency-check-reports -D build/ci-report
+make defectdojo-import REPORT=build/ci-report/dependency-check-report.xml
+```
+
+Each import updates the same DefectDojo test: new findings are opened, and
+findings absent from the report are closed. Import the most recent complete
+report. Changing `DD_ADMIN_PASSWORD` or `DD_DATABASE_PASSWORD` after the first
+start does not change the stored credentials.
 
 Copy `.env.example` to the ignored `.env` file and set values only for the
 local environment. PostgreSQL variables are required by Compose. Before the
