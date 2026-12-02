@@ -338,13 +338,15 @@ An NVD API key is strongly recommended for updates. Request one from
 <https://nvd.nist.gov/developers/request-an-api-key> and provide it through the
 `NVD_API_KEY` environment variable; never commit or print it. On Windows,
 `make security-check` also reads it from the ignored `.env` file. For GitHub
-Actions, add a repository secret with that name. Fork pull requests do not
-receive repository secrets and run without a key, so updates may take longer
-or fail due to rate limits. A failed or timed-out scan is not a clean report.
+Actions, add a repository secret with that name. Without a key, updates may take
+longer or fail due to rate limits. A failed or timed-out scan is not a clean
+report.
 
-The security workflow runs on pull requests, main, a weekly schedule, and
-manual dispatch. Findings are initially informational; analysis errors still
-fail the job. The workflow uploads generated reports even if the scan fails.
+The security workflow runs weekly and on manual dispatch, not on pull requests
+or pushes. Run `make security-check` when adding or updating a dependency, or
+start the workflow with `gh workflow run dependency-check.yml --ref <branch>`.
+Findings are initially informational; analysis errors still fail the job. The
+workflow uploads generated reports even if the scan fails.
 Do not add broad suppressions; review any false-positive suppression
 individually. The NVD database is cached locally by Dependency-Check; the
 initial download requires internet access and can take considerable time.
