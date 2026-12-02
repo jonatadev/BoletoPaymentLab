@@ -72,5 +72,8 @@ and GitHub settings that maintainers must enable manually.
 - PENDENTE: repository maintainers must enable Dependabot alerts/security
   updates, code scanning, private vulnerability reporting and branch/ruleset
   checks in GitHub settings, subject to repository visibility and plan.
-- Excluded: OWASP Dependency-Check, SBOM generation, CycloneDX,
-  Dependency-Track, auto-merge and deployment changes.
+- Excluded: SBOM generation, CycloneDX, Dependency-Track, auto-merge and
+  deployment changes.
+- OWASP Dependency-Check was outside this scope and was added later. Its
+  findings can be triaged as described in
+  [Local DefectDojo for dependency findings](defectdojo-local.md).
