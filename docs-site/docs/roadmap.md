@@ -27,11 +27,23 @@ terminal de publicação. A descrição vigente está em
 **PENDENTE:** retenção operacional, recuperação de payload inválido e
 retomada autorizada de partições.
 
+### Boleto no padrão do Banco do Brasil
+
+Os cálculos do código de barras e da linha digitável e a geração de um PDF A4
+de demonstração existem no código, sem endpoint. A API continua entregando
+somente o PDF educacional descrito na [API REST](./referencia/api.md). O PDF de
+demonstração traz sempre o aviso "SEM VALOR PARA PAGAMENTO — AMBIENTE DE TESTES".
+O escopo está na [especificação do boleto](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/bb-collection-slip/SPEC.md).
+
+**PENDENTE:** aprovação do endpoint e do escopo de acesso, e conferência do PDF
+impresso com leitor físico.
+
 ## Outras propostas e lacunas
 
 | Item | Situação | Próxima decisão |
 | --- | --- | --- |
 | Apache Avro e Schema Registry | Proposta, sem implementação. | Escolher registro, compatibilidade e plano de transição a partir do JSON. Ver [ADR 005](./decisoes/avro.md). |
+| Boleto com QR Code Pix (Bolecode) | Proposta simulada, sem especificação própria. | Definir a fonte para posição e tamanho do QR Code e o tipo de cobrança Pix. |
 | Retenção de auditoria, Outbox e recibos | Retenção atual manual. | Definir prazos e critérios de arquivamento antes de automatizar. |
 | Isolamento por cliente | Escopos atuais abrangem o laboratório. | Avaliar modelo de propriedade se o laboratório vier a ser compartilhado. |
 | Kafka em produção | O laboratório usa CA local e um nó KRaft. | Definir CA e cofre corporativos, criptografia em repouso e disponibilidade. Veja [Segurança do Kafka](./operacao/kafka-seguro.md). |

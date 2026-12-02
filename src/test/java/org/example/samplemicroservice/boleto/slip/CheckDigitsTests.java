@@ -24,6 +24,8 @@ class CheckDigitsTests {
     @Test
     void t2ShouldMapGeneralExceptionValuesToOne() {
         assertThat(CheckDigits.barcode("0".repeat(43))).isEqualTo(1);
+        // A final 6 weighs 12, remainder 1, so 11 - 1 = 10 also maps to 1.
+        assertThat(CheckDigits.barcode("0".repeat(42) + "6")).isEqualTo(1);
     }
 
     @ParameterizedTest
