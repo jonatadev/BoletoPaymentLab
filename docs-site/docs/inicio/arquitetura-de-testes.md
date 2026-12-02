@@ -26,7 +26,7 @@ Não há atualmente cliente HTTP externo de negócio. Por isso, WireMock não é
 
 ## Containers e assincronia
 
-`PostgresIntegrationTest` inicia um PostgreSQL `postgres:16.11-alpine`
+`PostgresIntegrationTest` inicia um PostgreSQL `postgres:17.12-bookworm`
 por JVM de testes de integração da API. Cada cenário que solicita um nome
 `bpl_it_*` recebe um banco próprio dentro desse contêiner. O Flyway cria
 o esquema de negócio e um `analytics` nesse banco, isolando também as

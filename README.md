@@ -115,6 +115,11 @@ and OTLP/HTTP on 4318.
 Kafka is a single-node KRaft development broker. Keycloak imports the
 `boleto-lab` realm from `infra/keycloak`. PostgreSQL, Kafka and Keycloak
 have separate named volumes. Jaeger stores traces in memory.
+All services belong to the Compose project `boleto-payment-lab` and share one
+PostgreSQL server. `docker compose up -d` starts only the core services. The
+profiles `app`, `mcp`, `kafka-ui`, `observability` and `defectdojo` add the
+others. `COMPOSE_FILE` in `.env` selects the optional overlay files, so the
+commands do not need `-f`. See the [stack specification](specs/docker-stack.md).
 Run `docker compose --profile kafka-ui up -d` to enable the optional
 authenticated metadata UI at `http://127.0.0.1:8085`. The generated login
 configuration is under `.kafka-secrets/local/ui/`.
@@ -223,13 +228,13 @@ There is no manual data migration for this release.
 ## Run the application image
 
 The application identity is `BoletoPaymentLab`. Docker repositories require
-lowercase names, so its matching local image is `boleto-payment-lab:local`.
+lowercase names, so its local image is `boleto-payment-lab/api:local`.
 The application service is opt-in and starts with the platform dependencies.
 
 ```powershell
-docker compose --profile app build boleto-payment-lab
-docker compose --profile app up -d boleto-payment-lab
-docker compose --profile app ps boleto-payment-lab
+docker compose --profile app build api
+docker compose --profile app up -d api
+docker compose --profile app ps api
 ```
 
 The publisher claims at most one row per transaction with SKIP LOCKED,
@@ -359,7 +364,8 @@ does not send data to it. See the
 [specification](specs/defectdojo-local.md) for decisions and limits.
 
 1. Set the `DD_*` variables from `.env.example` in the ignored `.env` file. Use
-   unique random values with letters and digits.
+   unique random values with letters and digits. Add `compose.defectdojo.yaml`
+   to `COMPOSE_FILE` in the same file.
 2. Run `make defectdojo-up`. The first start downloads the images and prepares
    the database, which can take several minutes. DefectDojo recommends 8 GB of
    memory for a server; with less, stop other containers first.
@@ -367,7 +373,8 @@ does not send data to it. See the
    `DD_ADMIN_PASSWORD`. Create an API v2 key from the user menu and set it as
    `DEFECTDOJO_API_TOKEN` in `.env`.
 4. Run `make security-check`, then `make defectdojo-import`.
-5. Run `make defectdojo-down` when finished. Findings remain in Docker volumes.
+5. Run `make defectdojo-down` when finished. It stops only DefectDojo. Findings
+   remain in the `defectdojo` database of the shared PostgreSQL server.
 
 To import a report produced by CI, download the `dependency-check-reports`
 artifact of the workflow run and pass its XML file:
@@ -414,7 +421,9 @@ The dashboard JSON and PromQL queries are versioned in
 
 Use the [Alloy setup guide](docs-site/docs/operacao/observabilidade.md#conectar-o-compose-ao-grafana-cloud)
 to enable authenticated Prometheus scraping and remote write with the additional
-Compose file. The default stack runs independently of the collector.
+Compose file and the `observability` profile. The default stack runs
+independently of the collector.
 
-For trace fan-out, add `compose.tempo.yaml` after the Alloy overlay. See
+For trace fan-out, add `compose.tempo.yaml` after the Alloy overlay in
+`COMPOSE_FILE`. See
 [Jaeger and Tempo setup and Kafka trace verification](docs-site/docs/operacao/observabilidade.md#enviar-o-mesmo-trace-ao-jaeger-e-ao-tempo).

@@ -18,13 +18,14 @@ const components = [
   {id: 'provision', label: 'Provisionador Kafka', kind: 'Mensageria', x: 500, y: 245, path: '/operacao/kafka-seguro#fluxo-de-autenticação-e-provisionamento', detail: 'Lote que usa mTLS para criar recursos ausentes e validar credenciais e ACLs.'},
   {id: 'mcp-client', label: 'Cliente MCP', kind: 'Cliente', x: 0, y: 635, path: '/operacao/mcp-analytics', detail: 'Envia chamadas Streamable HTTP autenticadas ao endpoint /mcp.'},
   {id: 'mcp', label: 'MCP analítico', kind: 'Análise', x: 240, y: 635, path: '/operacao/mcp-analytics', detail: 'Processo separado. Valida JWT e analytics:read e consulta somente as views analíticas do PostgreSQL.'},
-  {id: 'alloy', label: 'Grafana Alloy', kind: 'Observabilidade', x: 0, y: -155, path: '/operacao/observabilidade#conectar-o-compose-ao-grafana-cloud', detail: 'Coletor opcional. Renova o JWT no Keycloak, coleta as métricas da API e mantém um WAL local.'},
+  {id: 'alloy', label: 'Grafana Alloy', kind: 'Observabilidade', x: 0, y: -155, path: '/operacao/observabilidade#conectar-o-compose-ao-grafana-cloud', detail: 'Coletor opcional. Renova o JWT no Keycloak, coleta as métricas da API e, com o overlay de banco, do PostgreSQL. Mantém um WAL local.'},
   {id: 'grafanacloud', label: 'Grafana Cloud', kind: 'Observabilidade', x: 240, y: -155, path: '/operacao/observabilidade#conectar-o-compose-ao-grafana-cloud', detail: 'Recebe as amostras por Prometheus remote write sobre HTTPS.'},
 ];
 
 const connections = [
   ['alloy', 'oidc', 'OAuth2 · ops:metrics'],
   ['alloy', 'api', 'Scrape Prometheus'],
+  ['alloy', 'db', 'SQL · overlay de banco'],
   ['alloy', 'grafanacloud', 'Remote write · OTLP/HTTPS (Tempo)'],
   ['api', 'alloy', 'OTLP/HTTP · overlay Tempo'],
   ['alloy', 'jaeger', 'OTLP/HTTP · cópia local'],

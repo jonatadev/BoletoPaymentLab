@@ -13,7 +13,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 public abstract class PostgresIntegrationTest {
     private static final Set<String> DATABASES = new HashSet<>();
-    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16.11-alpine");
+    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17.12-bookworm");
 
     static {
         POSTGRES.start();

@@ -1,10 +1,12 @@
+name: boleto-payment-lab
+
 services:
-  boleto-payment-lab:
+  api:
     profiles: ["app"]
     build:
       context: .
       dockerfile: Dockerfile
-    image: boleto-payment-lab:local
+    image: boleto-payment-lab/api:local
     environment:
       SERVER_ADDRESS: 0.0.0.0
       SPRING_PROFILES_ACTIVE: platform
@@ -25,16 +27,20 @@ services:
         condition: service_completed_successfully
       jaeger:
         condition: service_started
-    networks: [default, kafka]
+    networks:
+      default:
+        # Stable scrape address for Alloy and its instance label.
+        aliases: [boleto-payment-lab]
+      kafka:
     volumes:
       - ./.kafka-secrets/${KAFKA_SECRET_INSTANCE:-local}/app:/run/kafka:ro
 
-  boleto-analytics-mcp:
+  analytics-mcp:
     profiles: ["mcp"]
     build:
       context: .
       dockerfile: boleto-analytics-mcp/Dockerfile
-    image: boleto-analytics-mcp:local
+    image: boleto-payment-lab/analytics-mcp:local
     environment:
       MCP_SERVER_ADDRESS: 0.0.0.0
       MCP_SERVER_PORT: 8090
@@ -104,6 +110,10 @@ services:
       - kafka-data:/var/lib/kafka/data
       - ./infra/kafka:/opt/bpl-kafka:ro
       - ./.kafka-secrets/${KAFKA_SECRET_INSTANCE:-local}/broker:/run/kafka:ro
+    # Unused volumes declared by the image; tmpfs avoids anonymous volumes.
+    tmpfs:
+      - /etc/kafka/secrets
+      - /mnt/shared/config
     networks: [kafka]
     healthcheck:
       test: ["CMD", "/bin/bash", "/opt/bpl-kafka/health.sh"]
@@ -114,7 +124,7 @@ services:
 
   kafka-provision:
     build: ./infra/kafka
-    image: boleto-kafka-admin:local
+    image: boleto-payment-lab/kafka-admin:local
     command: ["KafkaSecurity"]
     environment:
       JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx192m

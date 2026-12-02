@@ -1,3 +1,4 @@
+# Combine with compose.yaml and compose.alloy.yaml.
 services:
   postgres:
     entrypoint:
@@ -39,16 +40,10 @@ services:
     volumes:
       - postgres-observability-logs:/var/log/postgresql
 
-  alloy-db:
-    profiles: [db-observability]
-    image: grafana/alloy:v1.22.0
-    command: [run, --storage.path=/var/lib/alloy/data, /etc/alloy/database.alloy]
+  alloy:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       BPL_DB_OBSERVER_PASSWORD: ${BPL_DB_OBSERVER_PASSWORD:-}
-      GRAFANA_CLOUD_PROM_HOST: ${GRAFANA_CLOUD_PROM_HOST:-}
-      GRAFANA_CLOUD_PROM_USER: ${GRAFANA_CLOUD_PROM_USER:-}
-      GRAFANA_CLOUD_METRICS_TOKEN: ${GRAFANA_CLOUD_METRICS_TOKEN:-}
       GRAFANA_CLOUD_LOKI_HOST: ${GRAFANA_CLOUD_LOKI_HOST:-}
       GRAFANA_CLOUD_LOKI_USER: ${GRAFANA_CLOUD_LOKI_USER:-}
       GRAFANA_CLOUD_LOGS_TOKEN: ${GRAFANA_CLOUD_LOGS_TOKEN:-}
@@ -56,11 +51,8 @@ services:
       postgres:
         condition: service_healthy
     volumes:
-      - ./observability/database/database.alloy:/etc/alloy/database.alloy:ro
-      - alloy-db-data:/var/lib/alloy/data
+      - ./observability/database/database.alloy:/etc/bpl-alloy/database.alloy:ro
       - postgres-observability-logs:/var/log/postgresql:ro
-    mem_limit: 384m
 
 volumes:
-  alloy-db-data:
   postgres-observability-logs:

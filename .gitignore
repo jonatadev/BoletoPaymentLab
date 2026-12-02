@@ -49,3 +49,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Local database dumps
+/backups/

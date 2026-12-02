@@ -1,8 +1,8 @@
 # PostgreSQL Database Observability
 
 Use the Grafana Cloud setup wizard with **Manual configuration** and
-**Standalone Alloy**. The Compose overlay runs an independent DB collector
-on the existing Docker network. It connects to `postgres:5432`, scrapes
+**Standalone Alloy**. The Compose overlay adds the database pipeline to the
+stack's Alloy container. It connects to `postgres:5432`, scrapes
 query metrics, and uses Loki for query details. This local connection uses
 the lab's existing cleartext PostgreSQL network. Use TLS for deployments
 outside the local lab.
@@ -11,11 +11,16 @@ outside the local lab.
 
 The overlay preloads `pg_stat_statements` and enables query tracking. Starting
 PostgreSQL with the overlay recreates its container and reuses its named volume.
-Include the overlay on subsequent PostgreSQL starts to retain these settings.
+Keep the overlay in `COMPOSE_FILE`, in the ignored `.env`, to retain these
+settings on subsequent starts:
+
+```dotenv
+COMPOSE_PATH_SEPARATOR=,
+COMPOSE_FILE=compose.yaml,compose.alloy.yaml,compose.database-observability.yaml
+```
 
 ```powershell
-$db = @('-f', 'compose.yaml', '-f', 'compose.alloy.yaml', '-f', 'compose.database-observability.yaml')
-docker compose @db up -d --no-deps --wait postgres
+docker compose up -d --no-deps --wait postgres
 ```
 
 In the application database, as a database administrator, create the extension
@@ -56,12 +61,13 @@ Copy the Loki details from the stack into the ignored `.env`:
 
 The collector also uses the existing `GRAFANA_CLOUD_PROM_HOST`,
 `GRAFANA_CLOUD_PROM_USER`, and `GRAFANA_CLOUD_METRICS_TOKEN`. Set all
-credentials before starting the collector. Add any active overlay, such as
-`compose.tempo.yaml`, to the Compose invocation when managing the full stack.
+credentials before starting the collector. The server also hosts the
+`defectdojo` database; `include_databases` limits query details and schema
+metadata to the application database.
 
 ```powershell
-docker compose @db up -d --no-deps alloy-db
-docker compose @db ps alloy-db
+docker compose --profile observability up -d --no-deps alloy
+docker compose --profile observability ps alloy
 ```
 
 Verify `up{job="integrations/db-o11y"}` in Grafana Explore and check
