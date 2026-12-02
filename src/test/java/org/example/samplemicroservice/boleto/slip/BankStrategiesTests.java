@@ -17,7 +17,7 @@ class BankStrategiesTests {
 
                 @Override
                 public BankFields fields(CollectionTitle title) {
-                    return new BankFields("0".repeat(25), "test");
+                    return new BankFields("0".repeat(25), "test", "Test Bank", "999-0", "0000");
                 }
             };
 

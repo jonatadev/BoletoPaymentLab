@@ -30,7 +30,7 @@ public final class BancoDoBrasilStrategy implements BankStrategy {
     private static BankFields elevenDigit(CollectionTitle title, String agreement, String sequence) {
         var ourNumber = SlipRuleViolation.digits(agreement, agreement.length(), "agreement") + sequence;
         var freeField = ourNumber + title.branch() + title.account() + title.portfolio();
-        return new BankFields(freeField, ourNumber + "-" + CheckDigits.ourNumber(ourNumber));
+        return printed(title, freeField, withDigit(ourNumber));
     }
 
     private static BankFields seventeenDigit(CollectionTitle title, String agreement, String sequence) {
@@ -39,6 +39,20 @@ public final class BancoDoBrasilStrategy implements BankStrategy {
             throw new SlipRuleViolation("agreement", "with 7 digits must be above 1000000");
         }
         var ourNumber = agreement + sequence;
-        return new BankFields("000000" + ourNumber + title.portfolio(), ourNumber);
+        return printed(title, "000000" + ourNumber + title.portfolio(), ourNumber);
+    }
+
+    private static BankFields printed(CollectionTitle title, String freeField, String ourNumberDisplay) {
+        return new BankFields(
+                freeField,
+                ourNumberDisplay,
+                "Banco do Brasil SA",
+                "001-9",
+                withDigit(title.branch()) + " / " + withDigit(title.account()));
+    }
+
+    /** Annex XI applies the same check character to nosso número, branch and beneficiary code. */
+    private static String withDigit(String number) {
+        return number + "-" + CheckDigits.ourNumber(number);
     }
 }

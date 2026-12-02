@@ -7,13 +7,20 @@ package org.example.samplemicroservice.boleto.slip;
 public final class SlipRuleViolation extends IllegalArgumentException {
     private final String field;
 
-    SlipRuleViolation(String field, String reason) {
+    public SlipRuleViolation(String field, String reason) {
         super(field + ": " + reason);
         this.field = field;
     }
 
     public String field() {
         return field;
+    }
+
+    static String text(String value, String field) {
+        if (value == null || value.isBlank() || value.chars().anyMatch(Character::isISOControl)) {
+            throw new SlipRuleViolation(field, "must be a single line of non-blank text");
+        }
+        return value.strip();
     }
 
     static String digits(String value, int length, String field) {

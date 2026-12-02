@@ -15,7 +15,10 @@ public record SlipCode(String barcode, String digitableLine) {
     }
 
     public static SlipCode encode(CollectionTitle title, BankStrategy strategy) {
-        var fields = strategy.fields(title);
+        return encode(title, strategy.fields(title));
+    }
+
+    static SlipCode encode(CollectionTitle title, BankStrategy.BankFields fields) {
         var factor = DueDateFactor.of(title.dueDate());
         var withoutDigit =
                 title.bankCode() + BRL + "%04d".formatted(factor) + title.amount().cents() + fields.freeField();

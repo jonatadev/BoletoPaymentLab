@@ -37,5 +37,6 @@ Request uses fixed-width digit strings for bank identifiers, ISO dates and decim
 ## Review decisions
 
 - APPROVED (repository owner, 2026-12-01), calculations only: the narrow exception to RES-BPL-002 for framework-free barcode, digitable line and check-digit rules (BANK_RULES B1–B9, scenarios T1–T4), the three documented regular profiles (4, 6 and qualifying 7 digits), nominal BRL values from 0.01 to 99,999,999.99, and rejection of the legacy unregistered profile, extended amounts and unsupported date cycles. This approval exposes no endpoint and renders no document.
-- PENDENTE: the HTTP operation, PDF rendering, synthetic tax-ID shape validation, explicit processing date and the proposed authorization scope.
+- APPROVED (repository owner, 2026-12-02), rendering without an endpoint: the A4 specimen of [PDF_LAYOUT](PDF_LAYOUT.md), scenarios T5 and T6. Both copies always carry the fixed notice SEM VALOR PARA PAGAMENTO — AMBIENTE DE TESTES. The bank appears by name only, without its logo. Tax IDs are validated for shape only: 11 digits, or 12 alphanumeric characters plus 2 digits. The caller supplies the processing date.
+- PENDENTE: the HTTP operation and the proposed authorization scope.
 - Deliverables after approval include a synthetic HTTP example usable with a local token, a demonstration PDF and verification evidence. No bank authorization or registration is implied by producing the document.
