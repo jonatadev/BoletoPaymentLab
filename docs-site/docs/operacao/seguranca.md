@@ -66,7 +66,6 @@ contêineres podem buscar as chaves pela rede interna.
 | API no host | `http://127.0.0.1:8180/realms/boleto-lab` por padrão | Derivada do emissor ou definida em `BPL_OIDC_JWKS`. |
 | API em contêiner com tokens do host | Issuer anunciado pelo Keycloak, configurado em `BPL_OIDC_ISSUER`. | `http://keycloak:8080/realms/boleto-lab/protocol/openid-connect/certs` em `BPL_OIDC_JWKS`. |
 | MCP local no Compose | `http://127.0.0.1:8180/realms/boleto-lab`, com audiência `boleto-analytics-mcp`. | URL interna configurada em `MCP_AUTH_JWKS`. |
-| MCP no overlay ChatGPT | Emissor HTTPS publicado pelo Keycloak isolado. | URL interna do serviço `keycloak-chatgpt`. |
 
 O serviço da API no Compose base define o emissor interno. Para usar
 tokens emitidos em loopback no Postman, siga

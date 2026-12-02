@@ -155,6 +155,8 @@ synthetic signed JWT support will be local to the test process.
 The Brazilian Portuguese portal will add an "AI Integration — PostgreSQL MCP
 Server" page. It will document architecture, Streamable HTTP, tool contracts,
 reader-role provisioning, Docker profile, local commands, test coverage,
-limitations and verified client configurations. Codex, Claude Code, Docker MCP
-Toolkit and ChatGPT examples will be included only when their documented
-connection mechanism is verified against the resulting server.
+limitations and verified client configurations. The local guide documents a
+client-owned Keycloak service account with the MCP audience and analytics
+scope. The service uses standard Streamable HTTP and Bearer JWT and has no
+provider-specific tunnel. Optional protected-resource metadata requires HTTPS
+identifiers for both resource and issuer.

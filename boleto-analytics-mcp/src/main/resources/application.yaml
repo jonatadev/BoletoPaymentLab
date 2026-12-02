@@ -56,7 +56,8 @@ management:
 
 mcp:
   oauth:
-    tunnel-discovery: ${MCP_OAUTH_TUNNEL_DISCOVERY:false}
+    enabled: ${MCP_OAUTH_ENABLED:false}
+    resource: ${MCP_OAUTH_RESOURCE:}
   analytics:
     auth-audience: ${MCP_AUTH_AUDIENCE}
     auth-issuer: ${MCP_AUTH_ISSUER}

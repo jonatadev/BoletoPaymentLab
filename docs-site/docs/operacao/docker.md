@@ -74,9 +74,8 @@ Os listeners Kafka `HOST` (9092 por padrão) e `INTERNAL` (29092) usam
 SASL_SSL. O provisionador usa mTLS no listener `ADMIN` (29095).
 Consulte a [matriz de listeners](./kafka-seguro.md) para os detalhes.
 
-O overlay `compose.chatgpt.yaml` configura o MCP com outro Keycloak e um
-proxy OAuth. As rotas do cliente externo e as opções de túnel estão no
-[diagrama do MCP](./mcp-analytics.md#como-conectar-o-boleto-analytics-mcp-ao-chatgpt).
+O perfil opcional `mcp` usa o Keycloak do Compose base. Veja como
+[conectar um aplicativo ou agente](./mcp-analytics.md#clientes-mcp).
 
 ## Configuração local
 
