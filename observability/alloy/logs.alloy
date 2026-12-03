@@ -1,0 +1,96 @@
+loki.source.file "application" {
+	targets = [{
+		"__path__"     = "/var/log/boleto-payment-lab/api.json",
+		"job"          = "boleto-payment-lab",
+		"service_name" = "BoletoPaymentLab",
+	}]
+
+	// The API creates the file after Alloy starts.
+	file_match {
+		enabled     = true
+		sync_period = "5s"
+	}
+	forward_to = [loki.process.application.receiver]
+}
+
+// Rebuild each line from an allowlist. Exception messages and stack traces are never copied.
+loki.process "application" {
+	stage.json {
+		drop_malformed = true
+		expressions    = {
+			timestamp = "\"@timestamp\"",
+			level     = "log.level",
+			logger    = "log.logger",
+			line      = "{level: log.level, logger: log.logger, message: message, traceId: traceId, spanId: spanId, method: method, route: route, status: status, errorType: error.type}",
+		}
+	}
+
+	// The logger is a label only while the rules below select lines by it.
+	stage.labels {
+		values = {
+			level  = "",
+			logger = "",
+		}
+	}
+
+	stage.match {
+		selector = "{level!~\"INFO|WARN|ERROR\"}"
+		action   = "drop"
+	}
+
+	stage.match {
+		selector = "{level=\"INFO\", logger!~\"org[.]example[.].*\"}"
+		action   = "drop"
+	}
+
+	// Other libraries can quote submitted data in their messages.
+	stage.match {
+		selector = "{logger!~\"(org[.]example|org[.]apache[.]kafka|org[.]springframework[.]kafka|com[.]zaxxer[.]hikari)[.].*\"}"
+
+		stage.json {
+			expressions = {
+				line = "{level: log.level, logger: log.logger, traceId: traceId, spanId: spanId, method: method, route: route, status: status, errorType: error.type}",
+			}
+		}
+	}
+
+	// Remove absent fields, so Grafana does not link to a trace named "null".
+	stage.replace {
+		source     = "line"
+		expression = "(,\"[a-zA-Z]+\":null)"
+		replace    = ""
+	}
+
+	stage.replace {
+		source     = "line"
+		expression = "(\"[a-zA-Z]+\":null,)"
+		replace    = ""
+	}
+
+	stage.timestamp {
+		source = "timestamp"
+		format = "RFC3339Nano"
+	}
+
+	stage.output {
+		source = "line"
+	}
+
+	stage.label_drop {
+		values = ["filename", "logger"]
+	}
+
+	forward_to = [loki.write.application.receiver]
+}
+
+loki.write "application" {
+	endpoint {
+		url              = "https://" + sys.env("GRAFANA_CLOUD_LOKI_HOST") + "/loki/api/v1/push"
+		follow_redirects = false
+
+		basic_auth {
+			username = sys.env("GRAFANA_CLOUD_LOKI_USER")
+			password = sys.env("GRAFANA_CLOUD_LOGS_TOKEN")
+		}
+	}
+}
