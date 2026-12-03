@@ -208,7 +208,7 @@ public final class CollectionSlipRenderer {
         label(canvas, "Sacador/Avalista", LEFT, top);
         if (guarantor != null) {
             var identity = guarantor.name() + " - " + guarantor.taxId().formatted();
-            canvas.wrapped("guarantor", identity, LEFT + 25, top + 2.4, width - 26, 1, VALUE_SIZE);
+            canvas.wrapped("guarantor.name", identity, LEFT + 25, top + 2.4, width - 26, 1, VALUE_SIZE);
         }
     }
 

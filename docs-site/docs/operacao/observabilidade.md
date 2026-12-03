@@ -149,6 +149,7 @@ Se o trace aparecer apenas no Jaeger, verifique o usuário OTLP, a permissão
 | `GET /actuator/metrics/{name}` | Medidor individual, com o mesmo escopo. |
 
 Exemplos incluem `http.server.requests`, `bpl.issuance`, `bpl.pdf.render`,
+`bpl.slip.render`,
 `bpl.boletos.issued`, `bpl.idempotency.conflicts`, `bpl.api.errors`,
 `bpl.outbox.published`, `bpl.outbox.errors` e `bpl.events.duplicates`.
 Contadores de eventos aparecem depois de observarem a primeira ocorrência.

@@ -57,6 +57,7 @@ class OpenApiContractTests {
                 Map.ofEntries(
                         Map.entry("post /api/v1/boletos", "boletos:issue"),
                         Map.entry("get /api/v1/boletos", "boletos:list"),
+                        Map.entry("post /api/v1/boletos/pdf", "boletos:issue"),
                         Map.entry("get /api/v1/boletos/{id}", "boletos:read"),
                         Map.entry("get /api/v1/boletos/{id}/pdf", "boletos:read"),
                         Map.entry("post /api/v1/boletos/{id}/payments", "boletos:pay"),

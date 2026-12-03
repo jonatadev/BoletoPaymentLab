@@ -14,6 +14,7 @@ para uma data futura ao testar.
 | `POST /api/v1/boletos` | `boletos:issue` | `201` nova emissão, `200` replay, `400` entrada inválida, `409` conflito, `503` falha de acesso ao banco. |
 | `GET /api/v1/boletos/{id}` | `boletos:read` | `200`, `400` UUID inválido, `404` inexistente. |
 | `GET /api/v1/boletos/{id}/pdf` | `boletos:read` | `200` PDF, `400`, `404`, `500` falha na renderização. |
+| `POST /api/v1/boletos/pdf` | `boletos:issue` | `200` PDF de demonstração, `400` campo inválido, `500` falha na renderização. |
 | `GET /api/v1/boletos` | `boletos:list` | `200` página, `400` filtro ou paginação inválida. |
 | `POST /api/v1/boletos/{id}/payments` | `boletos:pay` | `200` pagamento simulado, `400`, `404`, `409` estado inválido. |
 | `POST /api/v1/boletos/{id}/cancellations` | `boletos:cancel` | `200` cancelado, `400`, `404`, `409` estado inválido. |
@@ -110,6 +111,89 @@ A listagem retorna `content` com boletos no formato da consulta e metadados
 | `page`, `size` | Índice iniciado em zero. Padrão `0` e `20`. Tamanho de 1 a 100 e limite de 100.000 para `page × size`. |
 | `sort` | Campo e direção separados por vírgula. Padrão `issuedAt,desc`. Campos `issuedAt`, `dueDate`, `amount` e `id`, com `asc` ou `desc`. O UUID resolve empates. |
 
+## Gerar o boleto de demonstração do Banco do Brasil
+
+`POST /api/v1/boletos/pdf` recebe dados fictícios e devolve um PDF A4 com recibo
+do pagador, ficha de compensação, código de barras e linha digitável. As duas
+vias trazem o aviso "SEM VALOR PARA PAGAMENTO — AMBIENTE DE TESTES". A operação
+não registra título no banco, não grava dados e não usa `Idempotency-Key`.
+
+```http
+POST /api/v1/boletos/pdf HTTP/1.1
+Host: 127.0.0.1:8080
+Authorization: Bearer <token-local>
+Content-Type: application/json
+
+{
+  "bankCode": "001",
+  "agreement": "0500",
+  "sequence": "9401448",
+  "branch": "1606",
+  "account": "06809350",
+  "portfolio": "31",
+  "beneficiary": {
+    "name": "Beneficiário de Teste",
+    "taxId": "00000000000000",
+    "address": "Rua de Teste, 1",
+    "city": "Cidade Modelo",
+    "state": "SP",
+    "postalCode": "00000000"
+  },
+  "payer": {
+    "name": "Pagador de Teste",
+    "taxId": "00000000000",
+    "address": "Rua de Teste, 2",
+    "city": "Cidade Modelo",
+    "state": "SP",
+    "postalCode": "00000000"
+  },
+  "documentNumber": "LAB-001",
+  "documentType": "DM",
+  "documentDate": "2026-12-01",
+  "processingDate": "2026-12-01",
+  "dueDate": "2026-12-15",
+  "amount": 125.5,
+  "instructions": "Documento de demonstração."
+}
+```
+
+A resposta `200` usa `application/pdf`, o nome `boleto-demonstracao.pdf` e
+`Cache-Control: no-store`.
+
+| Campo | Regra |
+| --- | --- |
+| `bankCode` | Somente `001`. |
+| `agreement`, `sequence` | Convênio de 4, 6 ou 7 dígitos, com sequência de 7, 5 ou 10 dígitos, nessa ordem. Convênio de 7 dígitos deve ser maior que 1000000. |
+| `branch`, `account`, `portfolio` | 4, 8 e 2 dígitos. Agência e conta sem dígito verificador. |
+| `beneficiary`, `payer` | `name`, `taxId`, `address`, `city`, `state` e `postalCode`, todos obrigatórios. |
+| `guarantor` | Opcional, com `name` e `taxId`. |
+| `taxId` | Formato de CPF ou CNPJ sem pontuação. Os dígitos verificadores não são conferidos. |
+| `documentNumber`, `documentType` | Texto em uma linha. |
+| `documentDate`, `processingDate`, `dueDate` | Datas `AAAA-MM-DD`. O vencimento vai de 2000-07-03 ao fim do ciclo atual do fator de vencimento. |
+| `amount` | Número JSON de 0,01 a 99.999.999,99, sem fração de centavo. |
+| `instructions` | Opcional, até três linhas impressas. |
+
+A API calcula o código de barras, a linha digitável e os dígitos verificadores e
+rejeita campos desconhecidos. Um texto que não cabe no espaço impresso também é
+rejeitado, sem corte. O erro `400` informa o primeiro campo inválido, sem repetir
+o valor enviado:
+
+```json
+{
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "The request is invalid.",
+  "code": "INVALID_REQUEST",
+  "errors": [
+    {"field": "payer.taxId", "reason": "must have the shape of a CPF or CNPJ without punctuation"}
+  ]
+}
+```
+
+`errors` existe somente nesta rota e não aparece quando o JSON é ilegível ou tem
+campos duplicados. As regras de cálculo estão na
+[especificação](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/bb-collection-slip/BANK_RULES.md).
+
 ## Simular pagamento, cancelar e consultar histórico
 
 ```http
@@ -169,7 +253,8 @@ Para configurar um cliente e obter um token, consulte
 ## Como manter a referência
 
 O contrato atual é documentado a partir de `BoletoController`,
-`IssueBoletoRequest`, `BoletoErrorHandler` e `BoletoSecurity`, com exemplos
+`CollectionSlipController`, `IssueBoletoRequest`, `CollectionSlipRequest`,
+`BoletoErrorHandler` e `BoletoSecurity`, com exemplos
 na coleção Postman e testes HTTP com PostgreSQL. Ao alterar uma rota,
 atualize essas referências na mesma revisão e confirme códigos de resposta,
 validação, escopos e exemplos nos testes correspondentes.

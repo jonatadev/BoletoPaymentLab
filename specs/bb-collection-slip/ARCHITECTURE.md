@@ -1,4 +1,4 @@
-# Bank-format document architecture | proposed
+# Bank-format document architecture | implemented
 
 The root Gradle Kotlin build uses Java 25, Spring Boot 4.2.0, PDFBox 3.0.8 and JUnit Platform. Retain the toolchain required by RES-BPL-001. The existing BoletoController and BoletoService handle issuance and lifecycle. PdfRenderer.render(Snapshot) currently has only the persisted educational fields. Adding bank fields to that record would change an existing public representation.
 

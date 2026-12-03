@@ -546,6 +546,274 @@ paths:
       summary: Issue a synthetic boleto or replay a completed request.
       tags:
         - Issuance
+  /api/v1/boletos/pdf:
+    post:
+      description: Requires the `boletos:issue` scope with either authentication option.
+      operationId: renderCollectionSlip
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                account:
+                  type: string
+                  description: Without the check digit.
+                  example: '06809350'
+                  pattern: ^[0-9]{8}$
+                agreement:
+                  type: string
+                  description: Seven-digit agreements must be above 1000000.
+                  example: '0500'
+                  pattern: ^([0-9]{4}|[0-9]{6}|[0-9]{7})$
+                amount:
+                  type: number
+                  example: 125.5
+                  maximum: 9.999999999E7
+                  minimum: 0.01
+                  multipleOf: 0.01
+                bankCode:
+                  type: string
+                  description: Only 001 is supported.
+                  example: '001'
+                  pattern: ^[0-9]{3}$
+                beneficiary:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    address:
+                      type: string
+                      example: Rua de Teste, 1
+                    city:
+                      type: string
+                      example: Cidade Modelo
+                    name:
+                      type: string
+                      example: Beneficiário de Teste
+                    postalCode:
+                      type: string
+                      example: '00000000'
+                      pattern: ^[0-9]{8}$
+                    state:
+                      type: string
+                      example: SP
+                      pattern: ^[A-Z]{2}$
+                    taxId:
+                      type: string
+                      description: Synthetic CPF or CNPJ, checked for shape only.
+                      example: '00000000000'
+                      pattern: ^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})$
+                  required:
+                    - address
+                    - city
+                    - name
+                    - postalCode
+                    - state
+                    - taxId
+                branch:
+                  type: string
+                  description: Without the check digit.
+                  example: '1606'
+                  pattern: ^[0-9]{4}$
+                documentDate:
+                  type: string
+                  format: date
+                  example: 2026-12-01T00:00:00Z
+                documentNumber:
+                  type: string
+                  example: LAB-001
+                documentType:
+                  type: string
+                  example: DM
+                dueDate:
+                  type: string
+                  format: date
+                  example: 2026-12-15T00:00:00Z
+                guarantor:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    name:
+                      type: string
+                      example: Avalista de Teste
+                    taxId:
+                      type: string
+                      description: Synthetic CPF or CNPJ, checked for shape only.
+                      example: '00000000000'
+                      pattern: ^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})$
+                  required:
+                    - name
+                    - taxId
+                instructions:
+                  type: string
+                  description: Up to three printed lines.
+                  example: Documento de demonstração.
+                payer:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    address:
+                      type: string
+                      example: Rua de Teste, 2
+                    city:
+                      type: string
+                      example: Cidade Modelo
+                    name:
+                      type: string
+                      example: Pagador de Teste
+                    postalCode:
+                      type: string
+                      example: '00000000'
+                      pattern: ^[0-9]{8}$
+                    state:
+                      type: string
+                      example: SP
+                      pattern: ^[A-Z]{2}$
+                    taxId:
+                      type: string
+                      description: Synthetic CPF or CNPJ, checked for shape only.
+                      example: '00000000000'
+                      pattern: ^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})$
+                  required:
+                    - address
+                    - city
+                    - name
+                    - postalCode
+                    - state
+                    - taxId
+                portfolio:
+                  type: string
+                  example: '31'
+                  pattern: ^[0-9]{2}$
+                processingDate:
+                  type: string
+                  format: date
+                  example: 2026-12-01T00:00:00Z
+                sequence:
+                  type: string
+                  description: 7, 5 or 10 digits for agreements of 4, 6 or 7 digits,
+                    respectively.
+                  example: '9401448'
+                  pattern: ^([0-9]{7}|[0-9]{5}|[0-9]{10})$
+              required:
+                - account
+                - agreement
+                - amount
+                - bankCode
+                - beneficiary
+                - branch
+                - documentDate
+                - documentNumber
+                - documentType
+                - dueDate
+                - payer
+                - portfolio
+                - processingDate
+                - sequence
+        required: true
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: One A4 page with the notice SEM VALOR PARA PAGAMENTO on both
+            copies
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+            Content-Disposition:
+              description: 'Attachment filename: boleto-demonstracao.pdf'
+              schema:
+                type: string
+        '400':
+          content:
+            application/problem+json:
+              example:
+                code: INVALID_REQUEST
+                detail: The request is invalid.
+                errors:
+                  - field: payer.taxId
+                    reason: must have the shape of a CPF or CNPJ without punctuation
+                status: 400
+                title: Bad Request
+                type: about:blank
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Problem'
+                  - type: object
+                    properties:
+                      errors:
+                        type: array
+                        description: First field violation, without the rejected value.
+                          Absent for unreadable JSON.
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                            reason:
+                              type: string
+                          required:
+                            - field
+                            - reason
+          description: Invalid input
+        '401':
+          content:
+            application/problem+json:
+              example:
+                code: UNAUTHORIZED
+                status: 401
+                title: Unauthorized
+                type: about:blank
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                example: Bearer
+        '403':
+          content:
+            application/problem+json:
+              example:
+                code: FORBIDDEN
+                status: 403
+                title: Forbidden
+                type: about:blank
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                example: Bearer error="insufficient_scope"
+        '500':
+          content:
+            application/problem+json:
+              example:
+                code: PDF_RENDER_FAILED
+                detail: Could not render the document.
+                status: 500
+                title: Internal Server Error
+                type: about:blank
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: PDF rendering failed
+      security:
+        - oauth2:
+            - boletos:issue
+        - bearerJwt: []
+      summary: Render a marked Banco do Brasil specimen from fictional data. Nothing
+        is stored or registered.
+      tags:
+        - Documents
   /api/v1/boletos/{id}:
     get:
       description: Requires the `boletos:read` scope with either authentication option.

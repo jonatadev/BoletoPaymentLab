@@ -29,14 +29,12 @@ retomada autorizada de partições.
 
 ### Boleto no padrão do Banco do Brasil
 
-Os cálculos do código de barras e da linha digitável e a geração de um PDF A4
-de demonstração existem no código, sem endpoint. A API continua entregando
-somente o PDF educacional descrito na [API REST](./referencia/api.md). O PDF de
-demonstração traz sempre o aviso "SEM VALOR PARA PAGAMENTO — AMBIENTE DE TESTES".
+A API gera o PDF A4 de demonstração com código de barras e linha digitável em
+`POST /api/v1/boletos/pdf`, descrito na
+[API REST](./referencia/api.md#gerar-o-boleto-de-demonstração-do-banco-do-brasil).
 O escopo está na [especificação do boleto](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/bb-collection-slip/SPEC.md).
 
-**PENDENTE:** aprovação do endpoint e do escopo de acesso, e conferência do PDF
-impresso com leitor físico.
+**PENDENTE:** conferência do PDF impresso com leitor físico.
 
 ## Outras propostas e lacunas
 

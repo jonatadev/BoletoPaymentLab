@@ -15,6 +15,7 @@ title: Testes e validação
 | `BoletoStatusTests` | Vencimento e estados terminais. |
 | `BoletoPaymentLabApplicationTests` | Inicialização do contexto Spring. |
 | `BoletoPostgresTests` | Rotas HTTP, JWT, idempotência, concorrência, auditoria, falha de PDF e disponibilidade durante erro OTLP. |
+| `CollectionSlipApiTests` | PDF de demonstração do Banco do Brasil por HTTP: conteúdo, campos inválidos, falha de renderização, concorrência e ausência de gravação e de dados pessoais nos logs (T7). |
 | `ApiAuthorizationTests` | Escopo exigido em cada rota protegida, JWTs inválidos e rotas não declaradas (SEC-S01 a SEC-S03). |
 | `KeycloakRealmTests` | Escopos e audiência dos tokens emitidos pelo Keycloak com o realm versionado (SEC-S05). |
 | `BoletoEventsPostgresTests` | Retentativa, ordem de publicação, concorrência no Outbox e deduplicação. |
