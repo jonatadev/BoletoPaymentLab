@@ -138,6 +138,71 @@ Se o trace aparecer apenas no Jaeger, verifique o usuário OTLP, a permissão
 `traces:write` e o host do gateway. Para reduzir o volume enviado, ajuste
 `BPL_TRACE_SAMPLE` na aplicação.
 
+## Enviar os logs da API ao Loki
+
+Com `compose.loki.yaml`, a API grava os mesmos logs JSON também em um arquivo, no
+volume `api-logs`. O Alloy lê esse volume sem permissão de escrita, filtra cada
+linha e a envia ao Loki. O Alloy não acessa o socket do Docker.
+
+```mermaid
+flowchart LR
+  accTitle: Envio dos logs da API ao Loki
+  accDescr: A API grava logs no console e em um volume. O Alloy lê o volume, mantém só os campos permitidos e envia as linhas ao Loki por HTTPS.
+  A["API"] --> C["Console do contêiner<br/>log completo"]
+  A --> V["Volume api-logs<br/>log completo"]
+  V -->|"Somente leitura"| O["Alloy<br/>filtro de campos"]
+  O -->|"HTTPS"| L["Loki"]
+```
+
+1. Preencha no `.env` os dados da instância Loki, em **Connections > Data sources**
+   ou nos detalhes da stack:
+
+   | Variável | Valor |
+   | --- | --- |
+   | `GRAFANA_CLOUD_LOKI_HOST` | Host do Loki, sem protocolo nem caminho. |
+   | `GRAFANA_CLOUD_LOKI_USER` | ID da instância Loki. |
+   | `GRAFANA_CLOUD_LOGS_TOKEN` | Token de Access Policy limitado à stack com `logs:write`. |
+
+2. Acrescente `compose.loki.yaml` depois de `compose.alloy.yaml` em
+   [`COMPOSE_FILE`](./docker.md#arquivos-e-perfis) e recrie os dois serviços:
+
+   ```powershell
+   docker compose --profile app --profile observability up -d --build api alloy
+   ```
+
+3. No **Explore**, selecione a fonte Loki e consulte `{job="boleto-payment-lab"} | json`.
+
+| Origem da linha | O que é enviado |
+| --- | --- |
+| Aplicação, a partir de `INFO` | Mensagem e campos comuns. |
+| Kafka e HikariCP, a partir de `WARN` | Mensagem e campos comuns. |
+| Outras bibliotecas, a partir de `WARN` | Só os campos comuns. |
+| Demais linhas | Nada. |
+
+Os campos comuns são `level`, `logger`, `traceId`, `spanId`, `method`, `route`,
+`status` e `errorType`. Mensagens de exceção e stack traces ficam só no log
+local, porque uma biblioteca pode repetir neles dados da requisição. Para ver o
+erro completo, procure o `traceId` em `docker compose logs api`.
+
+O arquivo gira a cada 10 MB e ocupa até 50 MB. Se o Alloy parar, a API continua
+respondendo, e as linhas pendentes são enviadas quando ele voltar, desde que
+ainda estejam no arquivo atual.
+
+## Ir do gráfico ao trace e ao log
+
+Com as métricas, os logs e os traces no Grafana Cloud:
+
+1. Em **Application Overview**, abra o painel **Boleto API p95 by Route**, clique
+   em uma série e escolha **Traces for this route**. O **Explore** abre os traces
+   da rota no mesmo período.
+2. Em um trace, use o botão **Logs for this trace** para abrir o Loki.
+3. Em uma linha de log, use o link do campo `traceID` para abrir o trace.
+
+Esses atalhos usam as fontes que o Grafana Cloud já fornece, com os UIDs
+`grafanacloud-logs` e `grafanacloud-traces`. As regras estão na
+[especificação](https://github.com/jonatadev/BoletoPaymentLab/blob/main/specs/cloud-logs-traces.md)
+(RNF-BPL-003/004, UC-BPL-002 S21).
+
 ## Saúde e métricas
 
 | Endpoint | Exposição |

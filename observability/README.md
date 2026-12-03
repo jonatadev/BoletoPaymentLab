@@ -12,6 +12,7 @@ This directory is the versioned observability configuration for BoletoPaymentLab
 - `grafana/dashboards/postgres-overview.json` - PostgreSQL connectivity, sessions, cache configuration, lock waits, and open transactions.
 - `alloy/config.alloy` - the existing Grafana Alloy scrape and remote-write configuration.
 - `alloy/traces.alloy` - the optional OTLP pipeline for Jaeger and Tempo.
+- `alloy/logs.alloy` - the optional pipeline that filters API logs and sends them to Loki.
 - `docs/metrics.md` - metric inventory and label reference.
 
 The dashboards use the Grafana variable `$datasource`. The application,
@@ -62,9 +63,20 @@ to the repository.
 `observability/alloy/config.alloy` preserves the existing scrape and remote-write
 behavior. The Docker Compose volume in `compose.alloy.yaml` points to this
 versioned file. One Alloy container loads every file in `/etc/bpl-alloy`. The
-Tempo overlay adds `traces.alloy` and the Database Observability overlay adds
-`database.alloy`. Credentials continue to be supplied through environment
+Tempo overlay adds `traces.alloy`, the Loki overlay adds `logs.alloy` and the
+Database Observability overlay adds `database.alloy`. Credentials continue to be supplied through environment
 variables from `.env`, which is ignored by Git.
+
+## Application logs
+
+`logs.alloy` copies only allowlisted fields. The rules are in the
+[specification](../specs/cloud-logs-traces.md). To add a field, change the `line`
+expressions and check that it cannot hold personal data or credentials. In
+Grafana, start with:
+
+```logql
+{job="boleto-payment-lab"} | json
+```
 
 ## Validation
 

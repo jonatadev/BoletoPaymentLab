@@ -25,7 +25,7 @@ otelcol.processor.transform "cloud" {
   trace_statements {
     context = "span"
     statements = [
-      `keep_keys(attributes, ["operation", "outcome", "http.method", "http.request.method", "http.route", "http.status_code", "http.response.status_code", "messaging.system", "messaging.operation.type"])`,
+      `keep_keys(attributes, ["operation", "outcome", "uri", "method", "status", "http.method", "http.request.method", "http.route", "http.status_code", "http.response.status_code", "messaging.system", "messaging.operation.type"])`,
       `set(status.message, "")`,
     ]
   }

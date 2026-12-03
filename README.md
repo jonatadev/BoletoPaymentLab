@@ -412,7 +412,7 @@ never receive that secret. Rotate a credential immediately if it is exposed
 outside the approved secret store, then update the affected local or platform
 configuration.
 
-## Optional Grafana Cloud metrics
+## Optional Grafana Cloud metrics, logs and traces
 
 ![Application Overview dashboard with application status, JVM memory, CPU, HTTP throughput, 5xx error ratio, and p95 latency](observability/docs/images/grafana-application-overview.png)
 
@@ -426,6 +426,9 @@ Use the [Alloy setup guide](docs-site/docs/operacao/observabilidade.md#conectar-
 to enable authenticated Prometheus scraping and remote write with the additional
 Compose file and the `observability` profile. The default stack runs
 independently of the collector.
+
+For application logs, add `compose.loki.yaml`. See
+[log filtering and navigation between signals](docs-site/docs/operacao/observabilidade.md#enviar-os-logs-da-api-ao-loki).
 
 For trace fan-out, add `compose.tempo.yaml` after the Alloy overlay in
 `COMPOSE_FILE`. See

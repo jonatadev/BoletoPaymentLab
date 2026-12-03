@@ -1,0 +1,22 @@
+# Combine with compose.yaml and compose.alloy.yaml.
+services:
+  api:
+    environment:
+      LOGGING_FILE_NAME: /var/log/boleto-payment-lab/api.json
+      LOGGING_STRUCTURED_FORMAT_FILE: ecs
+      LOGGING_LOGBACK_ROLLINGPOLICY_MAXFILESIZE: 10MB
+      LOGGING_LOGBACK_ROLLINGPOLICY_TOTALSIZECAP: 50MB
+    volumes:
+      - api-logs:/var/log/boleto-payment-lab
+
+  alloy:
+    environment:
+      GRAFANA_CLOUD_LOKI_HOST: ${GRAFANA_CLOUD_LOKI_HOST:?Set the Loki hostname}
+      GRAFANA_CLOUD_LOKI_USER: ${GRAFANA_CLOUD_LOKI_USER:?Set the Loki instance ID}
+      GRAFANA_CLOUD_LOGS_TOKEN: ${GRAFANA_CLOUD_LOGS_TOKEN:?Set a logs:write access policy token}
+    volumes:
+      - ./observability/alloy/logs.alloy:/etc/bpl-alloy/logs.alloy:ro
+      - api-logs:/var/log/boleto-payment-lab:ro
+
+volumes:
+  api-logs:

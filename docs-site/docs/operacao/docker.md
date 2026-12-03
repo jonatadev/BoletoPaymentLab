@@ -56,6 +56,7 @@ COMPOSE_FILE=compose.yaml,compose.alloy.yaml,compose.defectdojo.yaml
 | `compose.yaml` | Núcleo e os perfis `app`, `mcp` e `kafka-ui`. |
 | `compose.alloy.yaml` | Alloy, no perfil `observability`. |
 | `compose.database-observability.yaml` | Coleta do PostgreSQL pelo mesmo Alloy. Requer `compose.alloy.yaml`. |
+| `compose.loki.yaml` | Envio dos logs filtrados da API ao Loki pelo mesmo Alloy. Requer `compose.alloy.yaml`. |
 | `compose.tempo.yaml` | Envio de traces ao Tempo pelo mesmo Alloy. Requer `compose.alloy.yaml`. |
 | `compose.defectdojo.yaml` | DefectDojo, no perfil `defectdojo`. |
 
