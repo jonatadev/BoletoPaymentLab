@@ -29,6 +29,7 @@ them only after an occurrence, so an idle application may not show them in
 | `bpl.boletos.cancelled` | `bpl_boletos_cancelled_total` | none added by the counter |
 | `bpl.issuance` | `bpl_issuance_seconds_count`, `bpl_issuance_seconds_sum`, `bpl_issuance_seconds_bucket`, `bpl_issuance_seconds_max` | `operation`, `outcome` |
 | `bpl.pdf.render` | `bpl_pdf_render_seconds_count`, `bpl_pdf_render_seconds_sum`, `bpl_pdf_render_seconds_bucket`, `bpl_pdf_render_seconds_max` | `operation`, `outcome` |
+| `bpl.slip.render` | `bpl_slip_render_seconds_count`, `bpl_slip_render_seconds_sum`, `bpl_slip_render_seconds_bucket`, `bpl_slip_render_seconds_max` | `operation`, `outcome` |
 | `bpl.outbox.published` | `bpl_outbox_published_total` | none added by the counter |
 | `bpl.outbox.errors` | `bpl_outbox_errors_total` | none added by the counter |
 | `bpl.idempotency.conflicts` | `bpl_idempotency_conflicts_total` | none added by the counter |
@@ -44,11 +45,18 @@ publishing that statistic and was absent in the idle local scrape.
 
 Grafana Alloy sets `job="boleto-payment-lab"` and scrapes
 `/actuator/prometheus` every 30 seconds. The collector produces `up`.
+**Application Status** shows `UP` or `DOWN` from the latest scrape. It shows
+`UNKNOWN` when there is no scrape result in the last two minutes, for example
+when Alloy is stopped. A rejected scrape, such as an invalid metrics token,
+also counts as `DOWN`.
 The HTTP error ratio returns zero with traffic and no 5xx responses.
 Application Overview calculates throughput, the 5xx ratio and p95 latency
 separately for Boleto API routes (`/api/v1/boletos` and its subroutes) and
 Actuator routes (`/actuator` and its subroutes), using the recorded `uri`
 template. Unclassified routes fall outside both groups.
+Spring Security rejects a request before its route is resolved, so 401 and 403
+responses have `uri="UNKNOWN"`. **Denied Requests (401/403)** shows them for the
+whole application, including Actuator, because the route is not recorded.
 The main HTTP panels show the Boleto API, including 4xx request rates by
 status code and p95 by route. The collapsed **Infra / Actuator** row contains
 the Actuator panels. Application Overview refreshes every minute and uses
