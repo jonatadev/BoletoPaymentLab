@@ -9,7 +9,7 @@ const components = [
   {id: 'oidc', label: 'Keycloak local', kind: 'Identidade', x: 240, y: 0, path: '/operacao/seguranca#emissor-e-jwks-no-keycloak', detail: 'Emite JWT com o issuer anunciado no host. Os serviços em contêiner podem buscar JWKS pelo endereço interno.'},
   {id: 'api', label: 'Spring MVC', kind: 'API', x: 240, y: 160, path: '/referencia/api', detail: 'Recebe requisições REST, valida escopos JWT e devolve respostas HTTP.'},
   {id: 'app', label: 'Casos de uso', kind: 'Domínio e aplicação', x: 500, y: 160, path: '/arquitetura/dominio', detail: 'Orquestram emissão, replay, consultas, transições e geração do documento.'},
-  {id: 'pdf', label: 'PDFBox', kind: 'Documento', x: 770, y: 0, path: '/arquitetura/dominio#emissão-e-documento', detail: 'Renderiza o PDF educacional em memória, sob demanda.'},
+  {id: 'pdf', label: 'PDFBox', kind: 'Documento', x: 770, y: 0, path: '/arquitetura/dominio#emissão-e-documento', detail: 'Renderiza em memória o PDF educacional e o boleto de demonstração do Banco do Brasil.'},
   {id: 'db', label: 'PostgreSQL', kind: 'Banco', x: 770, y: 160, path: '/operacao/dados', detail: 'Armazena boletos, associações idempotentes, auditoria, outbox e recibos de deduplicação.'},
   {id: 'outbox', label: 'Relay e consumidor', kind: 'Mensageria', x: 500, y: 350, path: '/referencia/eventos', detail: 'O relay publica eventos pendentes. O consumidor registra recibos por ID do evento.'},
   {id: 'kafka', label: 'Kafka', kind: 'Mensageria', x: 770, y: 350, path: '/operacao/kafka-seguro', detail: 'Broker em KRaft com SCRAM-SHA-512 sobre TLS e ACLs literais. O plano de controle usa mTLS.'},

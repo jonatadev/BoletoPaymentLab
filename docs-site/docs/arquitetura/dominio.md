@@ -9,7 +9,7 @@ aplicação. O valor está em BRL, de 0,01 a 999.999,99, e é normalizado para d
 casas decimais sem arredondar. A primeira emissão exige vencimento futuro
 segundo o relógio em `America/Sao_Paulo`.
 
-O PDF é renderizado sob demanda a partir dos dados persistidos. Ele contém
+O PDF do boleto emitido é renderizado sob demanda a partir dos dados persistidos. Ele contém
 um aviso visível de documento educacional sem validade para pagamento e não
 contém linha digitável ou código de barras com aparência pagável. Uma falha
 de renderização preserva o boleto e sua identidade.
@@ -60,4 +60,32 @@ sequenceDiagram
   D->>R: Renderizar a partir do Snapshot
   R-->>A: Bytes via BoletoDocuments
   A-->>C: 200 application/pdf e nome do arquivo
+```
+
+### Boleto de demonstração do Banco do Brasil
+
+Esta operação usa somente os dados da requisição. Ela não consulta nem altera
+boletos, e o PDF traz sempre o aviso de que não tem valor para pagamento.
+O contrato está na [API REST](../referencia/api.md#gerar-o-boleto-de-demonstração-do-banco-do-brasil).
+
+```mermaid
+sequenceDiagram
+  accTitle: PDF de demonstração do Banco do Brasil
+  accDescr: O controlador valida o JSON, o serviço escolhe as regras do banco e o renderizador devolve o PDF, sem acesso ao banco de dados.
+  participant C as Cliente HTTP
+  participant A as CollectionSlipController
+  participant S as CollectionSlips
+  participant B as BancoDoBrasilStrategy
+  participant R as CollectionSlipRenderer
+  C->>A: POST /api/v1/boletos/pdf
+  A->>A: Validar campos do JSON
+  A->>S: Título, partes e termos
+  S->>B: Nosso número e campo livre
+  B-->>S: Dados do banco
+  S->>R: Documento com código de barras e linha digitável
+  alt Texto cabe no papel
+    R-->>C: 200 application/pdf
+  else Texto não cabe
+    R-->>C: 400 com o campo inválido
+  end
 ```

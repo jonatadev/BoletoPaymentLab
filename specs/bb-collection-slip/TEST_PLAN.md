@@ -1,4 +1,4 @@
-# Verification plan | pending implementation
+# Verification plan | implemented except printed-sheet checks
 
 Use JUnit Jupiter for parameterized bank-rule tests, PDFBox for document inspection and image rendering, ZXing for scanning the final rendered page, and existing Spring HTTP/security test support. Keep fixtures synthetic. Worked examples are public manual vectors for numerical assertions only. Avoid calculating expected values with the implementation under test.
 
@@ -13,4 +13,4 @@ Use JUnit Jupiter for parameterized bank-rule tests, PDFBox for document inspect
 | T7 | POST synthetic JSON with valid, missing and insufficient authorization, malformed body and a render failure. Repeat and run requests concurrently with different parties. | 200 binary PDF, 400 structured error, 401/403, sanitized 500 respectively. Each response uses only its submitted data. No persistence, lifecycle events or personal data in logs/traces. Check generated OpenAPI and example request against actual endpoint. |
 | T8 | Run existing UC-BPL-001 S01/S06/S12 regressions; register a test strategy for a second bank. | Existing issuance and GET retain contracts. Another strategy can be selected without modifying BB rules. |
 
-After approval: run the root Gradle unit suite, integration tests and build with their documented local prerequisites. Inspect the resulting demo PDF at print size and publish the synthetic request and PDF alongside actual results. Record unavailable physical checks explicitly. This draft contains test specifications only.
+Run the root Gradle unit suite, integration tests and build with their documented local prerequisites. Inspect the resulting demo PDF at print size and publish the synthetic request and PDF alongside actual results. Record unavailable physical checks explicitly.

@@ -70,13 +70,15 @@ mostra os perfis Compose, redes e dependências de inicialização.
 ```mermaid
 flowchart LR
   accTitle: Componentes da API de boletos
-  accDescr: O controlador delega a emissão, o ciclo de vida, as consultas e o PDF. As gravações produzem auditoria e Outbox. Tarefas agendadas invocam o ciclo de vida e o relé.
+  accDescr: Um controlador delega a emissão, o ciclo de vida, as consultas e o PDF do boleto emitido. Outro gera o PDF de demonstração sem persistência. As gravações produzem auditoria e Outbox. Tarefas agendadas invocam o ciclo de vida e o relé.
   subgraph API["Processo Spring Boot da API"]
     Controller["BoletoController"]
     Issue["BoletoService<br/>Emissão e replay"]
     Lifecycle["BoletoLifecycle<br/>Transições e vencimento"]
     Read["BoletoQueries e BoletoRevisions<br/>Consultas"]
     Docs["BoletoDocuments<br/>PDF em memória"]
+    SlipController["CollectionSlipController"]
+    Slips["CollectionSlips<br/>PDF de demonstração"]
     Journal["BoletoJournal<br/>Auditoria e Outbox"]
     Jobs["BoletoJobs"]
     Relay["OutboxRelay"]
@@ -85,6 +87,7 @@ flowchart LR
   Controller --> Lifecycle
   Controller --> Read
   Controller --> Docs
+  SlipController --> Slips
   Issue --> Journal
   Lifecycle --> Journal
   Jobs --> Lifecycle
@@ -110,6 +113,7 @@ Spring é `BoletoPaymentLab`.
 | `boleto.domain` | Estados do boleto e cálculo do estado efetivo. |
 | `boleto.infra` | Entidades JPA, repositórios, consultas e bloqueio de emissão. |
 | `boleto.document` | Renderização em memória com PDFBox. |
+| `boleto.slip` | Regras do boleto bancário: código de barras, linha digitável e dígitos verificadores, sem dependência de framework. |
 | `boleto.events` | Auditoria, Outbox, publicação, consumidor e tarefas agendadas. |
 | `security` | OAuth2 Resource Server, validação JWT e autorização por rota. |
 
@@ -126,6 +130,7 @@ podem materializar o vencimento.
 | Padrão | Classes e motivo |
 | --- | --- |
 | Adapter | `PdfRenderer` permite que `BoletoDocuments` solicite o PDF em memória. `PdfBoxRenderer` implementa esse contrato com PDFBox. `OutboxTransport` permite que `OutboxRelay` aguarde a confirmação da publicação por meio de `KafkaOutboxTransport`. Esses contratos também permitem simular falhas nos testes. |
+| Strategy | `BankStrategies` escolhe a implementação de `BankStrategy` pelo código do banco. `BancoDoBrasilStrategy` é a única registrada. Outro banco entra com uma nova estratégia e suas regras. |
 | Transactional Outbox | `BoletoJournal` grava auditoria e Outbox junto da alteração do boleto. `OutboxRelay` publica os eventos pendentes e `BoletoEventConsumer` deduplica entregas por ID. `BoletoEventType` concentra os nomes que a gravação e o consumidor compartilham. |
 
 As alternativas avaliadas estão registradas no

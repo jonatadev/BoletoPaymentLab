@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.examples.Example;
 import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.ComposedSchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.MediaType;
@@ -182,6 +183,17 @@ class BoletoOpenApi {
                 503);
         operation(
                 api,
+                "/pdf",
+                PathItem.HttpMethod.POST,
+                "renderCollectionSlip",
+                "Documents",
+                "boletos:issue",
+                "Render a marked Banco do Brasil specimen from fictional data. Nothing is stored or registered.",
+                200,
+                400,
+                500);
+        operation(
+                api,
                 "/{id}/history",
                 PathItem.HttpMethod.GET,
                 "getBoletoHistory",
@@ -229,6 +241,7 @@ class BoletoOpenApi {
                 404,
                 503);
         describeIssuance(api.getPaths().get(BOLETOS).getPost());
+        describeCollectionSlip(api);
         var listing = api.getPaths().get(BOLETOS).getGet();
         for (var parameter : listing.getParameters()) {
             switch (parameter.getName()) {
@@ -416,6 +429,119 @@ class BoletoOpenApi {
                 "Retry-After",
                 new Header().description("Present for OPERATION_IN_PROGRESS").schema(new StringSchema().example("1")));
         operation.getResponses().addApiResponse("409", conflict);
+    }
+
+    private static void describeCollectionSlip(OpenAPI api) {
+        var operation = api.getPaths().get(BOLETOS + "/pdf").getPost();
+        var input =
+                new ObjectSchema()
+                        .additionalProperties(false)
+                        .addProperty("bankCode", digits(3, "001").description("Only 001 is supported."))
+                        .addProperty(
+                                "agreement",
+                                new StringSchema()
+                                        .pattern("^([0-9]{4}|[0-9]{6}|[0-9]{7})$")
+                                        .example("0500")
+                                        .description("Seven-digit agreements must be above 1000000."))
+                        .addProperty(
+                                "sequence",
+                                new StringSchema()
+                                        .pattern("^([0-9]{7}|[0-9]{5}|[0-9]{10})$")
+                                        .example("9401448")
+                                        .description(
+                                                "7, 5 or 10 digits for agreements of 4, 6 or 7 digits, respectively."))
+                        .addProperty("branch", digits(4, "1606").description("Without the check digit."))
+                        .addProperty("account", digits(8, "06809350").description("Without the check digit."))
+                        .addProperty("portfolio", digits(2, "31"))
+                        .addProperty("beneficiary", party("Beneficiário de Teste", "Rua de Teste, 1"))
+                        .addProperty("payer", party("Pagador de Teste", "Rua de Teste, 2"))
+                        .addProperty("guarantor", identified("Avalista de Teste"))
+                        .addProperty("documentNumber", new StringSchema().example("LAB-001"))
+                        .addProperty("documentType", new StringSchema().example("DM"))
+                        .addProperty("documentDate", new StringSchema().format("date").example("2026-12-01"))
+                        .addProperty("processingDate", new StringSchema().format("date").example("2026-12-01"))
+                        .addProperty("dueDate", new StringSchema().format("date").example("2026-12-15"))
+                        .addProperty(
+                                "amount",
+                                new NumberSchema()
+                                        .minimum(new BigDecimal("0.01"))
+                                        .maximum(new BigDecimal("99999999.99"))
+                                        .multipleOf(new BigDecimal("0.01"))
+                                        .example(new BigDecimal("125.50")))
+                        .addProperty(
+                                "instructions",
+                                new StringSchema()
+                                        .example("Documento de demonstração.")
+                                        .description("Up to three printed lines."));
+        input.setRequired(
+                input.getProperties().keySet().stream()
+                        .filter(name -> !name.equals("guarantor") && !name.equals("instructions"))
+                        .toList());
+        operation.setRequestBody(new RequestBody().required(true).content(content(JSON, input)));
+
+        var success = operation.getResponses().get("200");
+        success.setDescription("One A4 page with the notice SEM VALOR PARA PAGAMENTO on both copies");
+        success.setContent(content("application/pdf", new StringSchema().format("binary")));
+        success.addHeaderObject(
+                "Content-Disposition",
+                new Header().schema(new StringSchema()).description("Attachment filename: boleto-demonstracao.pdf"));
+        success.addHeaderObject("Cache-Control", new Header().schema(new StringSchema().example("no-store")));
+
+        var fieldError =
+                new ObjectSchema()
+                        .addProperty("field", new StringSchema())
+                        .addProperty("reason", new StringSchema())
+                        .required(List.of("field", "reason"));
+        var invalid = operation.getResponses().get("400").getContent().get(PROBLEM);
+        invalid.setSchema(
+                new ComposedSchema()
+                        .addAllOfItem(new Schema<>().$ref("#/components/schemas/Problem"))
+                        .addAllOfItem(
+                                new ObjectSchema()
+                                        .addProperty(
+                                                "errors",
+                                                new ArraySchema()
+                                                        .items(fieldError)
+                                                        .description(
+                                                                "First field violation, without the rejected value. Absent for unreadable JSON."))));
+        var example = example("INVALID_REQUEST", 400, "Bad Request", "The request is invalid.");
+        example.put(
+                "errors",
+                List.of(
+                        new TreeMap<>(
+                                Map.of(
+                                        "field",
+                                        "payer.taxId",
+                                        "reason",
+                                        "must have the shape of a CPF or CNPJ without punctuation"))));
+        invalid.setExample(example);
+    }
+
+    private static Schema<?> party(String name, String address) {
+        var party = identified(name);
+        party.addProperty("address", new StringSchema().example(address));
+        party.addProperty("city", new StringSchema().example("Cidade Modelo"));
+        party.addProperty("state", new StringSchema().pattern("^[A-Z]{2}$").example("SP"));
+        party.addProperty("postalCode", digits(8, "00000000"));
+        party.setRequired(List.of("name", "taxId", "address", "city", "state", "postalCode"));
+        return party;
+    }
+
+    private static Schema<?> identified(String name) {
+        var schema = new ObjectSchema().additionalProperties(false);
+        schema.addProperty("name", new StringSchema().example(name));
+        schema.addProperty(
+                "taxId",
+                new StringSchema()
+                        .pattern("^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})$")
+                        .example("00000000000")
+                        .description("Synthetic CPF or CNPJ, checked for shape only."));
+        schema.setRequired(List.of("name", "taxId"));
+        return schema;
+    }
+
+    private static Schema<?> digits(int length, String example) {
+        return new StringSchema().pattern("^[0-9]{" + length + "}$").example(example);
     }
 
     private static void health(OpenAPI api, String path, String id) {

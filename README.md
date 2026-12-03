@@ -169,6 +169,7 @@ exported environment has empty values for these fields.
 | POST | `/api/v1/boletos` | `boletos:issue`. Returns 201 with Location, 200 on replay, or 409 on key conflict. |
 | GET | `/api/v1/boletos/{id}` | `boletos:read`. Retrieve the boleto as JSON. |
 | GET | `/api/v1/boletos/{id}/pdf` | `boletos:read`. Render the educational PDF on demand. |
+| POST | `/api/v1/boletos/pdf` | `boletos:issue`. Render a marked Banco do Brasil specimen from fictional data, without storing it. |
 | GET | `/api/v1/boletos` | `boletos:list`. Filter and paginate. |
 | POST | `/api/v1/boletos/{id}/payments` | `boletos:pay`. Simulate payment. |
 | POST | `/api/v1/boletos/{id}/cancellations` | `boletos:cancel`. Cancel an issued boleto. |
@@ -195,6 +196,8 @@ defines terminal states and filters. For example,
 4. Run payment or cancellation on an issued boleto. Issue a fresh boleto to
    test the other terminal transition. The history request requires the
    operator client token.
+5. Run **Render bank slip specimen** with the issuer token and use **Save
+   Response** to open the PDF. It needs no issued boleto.
 
 ## Observe local requests
 

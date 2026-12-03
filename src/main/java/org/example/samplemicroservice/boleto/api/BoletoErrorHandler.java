@@ -1,8 +1,11 @@
 package org.example.samplemicroservice.boleto.api;
 
 import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Map;
 import org.example.samplemicroservice.boleto.application.BoletoFailure.FailureException;
 import org.example.samplemicroservice.boleto.application.BoletoTelemetry;
+import org.example.samplemicroservice.boleto.slip.SlipRuleViolation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -19,7 +22,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-@RestControllerAdvice(assignableTypes = BoletoController.class)
+@RestControllerAdvice(assignableTypes = {BoletoController.class, CollectionSlipController.class})
 class BoletoErrorHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(BoletoErrorHandler.class);
     private final BoletoTelemetry telemetry;
@@ -66,6 +69,15 @@ class BoletoErrorHandler {
     })
     ResponseEntity<ProblemDetail> invalidRequest() {
         return problem(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "The request is invalid.", null);
+    }
+
+    /** The violation names a field and a fixed reason, never the rejected value. */
+    @ExceptionHandler(SlipRuleViolation.class)
+    ResponseEntity<ProblemDetail> slipRule(SlipRuleViolation violation) {
+        var response = invalidRequest();
+        response.getBody()
+                .setProperty("errors", List.of(Map.of("field", violation.field(), "reason", violation.reason())));
+        return response;
     }
 
     @ExceptionHandler({

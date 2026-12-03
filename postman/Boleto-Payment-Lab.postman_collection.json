@@ -623,6 +623,95 @@
       }
     },
     {
+      "name": "Render bank slip specimen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('PDF content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/pdf\\b/i));",
+              "pm.test('Specimen is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/boletos/pdf",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bankCode\": \"001\",\n  \"agreement\": \"0500\",\n  \"sequence\": \"9401448\",\n  \"branch\": \"1606\",\n  \"account\": \"06809350\",\n  \"portfolio\": \"31\",\n  \"beneficiary\": {\n    \"name\": \"Beneficiário de Teste\",\n    \"taxId\": \"00000000000000\",\n    \"address\": \"Rua de Teste, 1\",\n    \"city\": \"Cidade Modelo\",\n    \"state\": \"SP\",\n    \"postalCode\": \"00000000\"\n  },\n  \"payer\": {\n    \"name\": \"Pagador de Teste\",\n    \"taxId\": \"00000000000\",\n    \"address\": \"Rua de Teste, 2\",\n    \"city\": \"Cidade Modelo\",\n    \"state\": \"SP\",\n    \"postalCode\": \"00000000\"\n  },\n  \"documentNumber\": \"LAB-001\",\n  \"documentType\": \"DM\",\n  \"documentDate\": \"2026-12-01\",\n  \"processingDate\": \"2026-12-01\",\n  \"dueDate\": \"2026-12-15\",\n  \"amount\": 125.5,\n  \"instructions\": \"Documento de demonstração.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{issuerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reject invalid bank slip payer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Invalid field is named', () => pm.expect(pm.response.json().errors[0].field).to.eql('payer.taxId'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/boletos/pdf",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bankCode\": \"001\",\n  \"agreement\": \"0500\",\n  \"sequence\": \"9401448\",\n  \"branch\": \"1606\",\n  \"account\": \"06809350\",\n  \"portfolio\": \"31\",\n  \"beneficiary\": {\n    \"name\": \"Beneficiário de Teste\",\n    \"taxId\": \"00000000000000\",\n    \"address\": \"Rua de Teste, 1\",\n    \"city\": \"Cidade Modelo\",\n    \"state\": \"SP\",\n    \"postalCode\": \"00000000\"\n  },\n  \"payer\": {\n    \"name\": \"Pagador de Teste\",\n    \"taxId\": \"000\",\n    \"address\": \"Rua de Teste, 2\",\n    \"city\": \"Cidade Modelo\",\n    \"state\": \"SP\",\n    \"postalCode\": \"00000000\"\n  },\n  \"documentNumber\": \"LAB-001\",\n  \"documentType\": \"DM\",\n  \"documentDate\": \"2026-12-01\",\n  \"processingDate\": \"2026-12-01\",\n  \"dueDate\": \"2026-12-15\",\n  \"amount\": 125.5,\n  \"instructions\": \"Documento de demonstração.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{issuerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "List issued boletos",
       "event": [
         {

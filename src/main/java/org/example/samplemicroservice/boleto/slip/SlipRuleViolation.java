@@ -6,14 +6,25 @@ package org.example.samplemicroservice.boleto.slip;
  */
 public final class SlipRuleViolation extends IllegalArgumentException {
     private final String field;
+    private final String reason;
 
     public SlipRuleViolation(String field, String reason) {
         super(field + ": " + reason);
         this.field = field;
+        this.reason = reason;
     }
 
     public String field() {
         return field;
+    }
+
+    public String reason() {
+        return reason;
+    }
+
+    /** The same violation reported by the path of its enclosing object, such as {@code payer.taxId}. */
+    public SlipRuleViolation within(String parent) {
+        return new SlipRuleViolation(parent + "." + field, reason);
     }
 
     static String text(String value, String field) {

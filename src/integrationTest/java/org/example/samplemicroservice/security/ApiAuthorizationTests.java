@@ -47,6 +47,7 @@ class ApiAuthorizationTests {
     static Stream<Route> routes() {
         return Stream.of(
                 new Route(HttpMethod.POST, BOLETOS, "boletos:issue"),
+                new Route(HttpMethod.POST, BOLETOS + "/pdf", "boletos:issue"),
                 new Route(HttpMethod.GET, BOLETOS, "boletos:list"),
                 new Route(HttpMethod.GET, BOLETO, "boletos:read"),
                 new Route(HttpMethod.GET, BOLETO + "/pdf", "boletos:read"),
