@@ -13,21 +13,22 @@
       "type": "stat",
       "title": "Application Status",
       "id": 1,
+      "description": "UP: the last scrape succeeded. DOWN: Alloy is running but the scrape failed, because the application is stopped or rejected the metrics token. UNKNOWN: no scrape result in the last two minutes, so the state of the application cannot be determined.",
       "gridPos": {"h": 5, "w": 4, "x": 0, "y": 0},
       "datasource": {"type": "prometheus", "uid": "$datasource"},
       "fieldConfig": {
         "defaults": {
           "color": {"mode": "thresholds"},
           "mappings": [
-            {"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}
+            {"type": "value", "options": {"-1": {"text": "UNKNOWN", "color": "#808080"}, "0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}
           ],
-          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "#808080", "value": null}, {"color": "red", "value": 0}, {"color": "green", "value": 1}]},
           "unit": "short"
         },
         "overrides": []
       },
       "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "horizontal", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "value"},
-      "targets": [{"datasource": {"type": "prometheus", "uid": "$datasource"}, "editorMode": "code", "expr": "max(up{job=\"boleto-payment-lab\"})", "legendFormat": "Status", "range": true, "refId": "A"}]
+      "targets": [{"datasource": {"type": "prometheus", "uid": "$datasource"}, "editorMode": "code", "expr": "max(last_over_time(up{job=\"boleto-payment-lab\"}[2m])) or vector(-1)", "legendFormat": "Status", "instant": true, "range": false, "refId": "A"}]
     },
     {
       "type": "timeseries",
@@ -92,18 +93,29 @@
       "type": "timeseries",
       "title": "Boleto API 4xx by Status",
       "id": 7,
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 16},
       "datasource": {"type": "prometheus", "uid": "$datasource"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "requests/s", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "linear", "lineWidth": 1, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "reqps"}, "overrides": []},
       "options": {"legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-      "description": "Client error requests per second, grouped by HTTP status code.",
+      "description": "Client error requests per second, grouped by HTTP status code. Requests rejected by Spring Security appear in Denied Requests.",
       "targets": [{"datasource": {"type": "prometheus", "uid": "$datasource"}, "editorMode": "code", "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"boleto-payment-lab\",uri=~\"/api/v1/boletos(/.*)?\",status=~\"4..\"}[$__rate_interval]))", "legendFormat": "{{status}}", "range": true, "refId": "A", "interval": "30s"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Denied Requests (401/403)",
+      "id": 20,
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "$datasource"},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "requests/s", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "linear", "lineWidth": 1, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "reqps"}, "overrides": []},
+      "options": {"legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "description": "Requests per second rejected by Spring Security. They are rejected before a route is resolved, so Micrometer records uri=\"UNKNOWN\" and the panel covers the whole application, including Actuator.",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "$datasource"}, "editorMode": "code", "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"boleto-payment-lab\",uri=\"UNKNOWN\",status=~\"401|403\"}[$__rate_interval]))", "legendFormat": "{{status}}", "range": true, "refId": "A", "interval": "30s"}]
     },
     {
       "type": "timeseries",
       "title": "Boleto API p95 by Route",
       "id": 8,
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 16},
       "datasource": {"type": "prometheus", "uid": "$datasource"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "linear", "lineWidth": 1, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "s"}, "overrides": []},
       "options": {"legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},

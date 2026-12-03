@@ -280,7 +280,7 @@ o contador de emissão cresce uma vez e o timer registra duas chamadas.
 | Série Prometheus | Como interpretar |
 | --- | --- |
 | `bpl_boletos_issued_total`, `bpl_boletos_paid_total`, `bpl_boletos_cancelled_total` | Transições confirmadas no PostgreSQL. Replay, rejeição e rollback não aumentam o contador de conclusão. |
-| `bpl_issuance_seconds_bucket`, `bpl_pdf_render_seconds_bucket` | Histogramas da tentativa de emissão e da renderização do PDF. As séries associadas `_count` e `_sum` indicam quantidade e tempo acumulado. |
+| `bpl_issuance_seconds_bucket`, `bpl_pdf_render_seconds_bucket`, `bpl_slip_render_seconds_bucket` | Histogramas da tentativa de emissão, da renderização do PDF educacional e da renderização do boleto de demonstração do Banco do Brasil. As séries associadas `_count` e `_sum` indicam quantidade e tempo acumulado. |
 | `bpl_lifecycle_change_seconds_count` | Tentativas de transição por `operation` e `outcome`. Falhas anteriores à entrada na operação são visíveis nas métricas HTTP. |
 | `bpl_outbox_pending` | Contagem no banco das linhas sem publicação confirmada, inclusive as aguardando retry. Cada scrape consulta o banco. Réplicas que compartilham o banco observam o mesmo backlog. |
 | `bpl_outbox_published_total`, `bpl_outbox_errors_total` | Confirmações de publicação e adiamentos por falha persistidos pelo relay. Retries podem entregar mensagens repetidas. |
@@ -296,7 +296,22 @@ buckets e labels. Revise a quantidade de séries antes de habilitar ingestão
 paga. A referência de segurança e aceitação é RNF-BPL-003/004, UC-BPL-002
 (S20 e S21).
 
-No **Application Overview**, a seção **HikariCP / Connection Pool** mostra a
+No **Application Overview**, o painel **Application Status** mostra um de três
+estados:
+
+| Estado | Significado |
+| --- | --- |
+| `UP` | A última coleta de métricas funcionou. |
+| `DOWN` | O Alloy está ativo, mas a coleta falhou. A aplicação pode estar parada ou ter recusado o token de métricas. |
+| `UNKNOWN` | Não há resultado de coleta nos últimos dois minutos. Verifique o Alloy e o envio ao Grafana Cloud. |
+
+Os painéis HTTP principais consideram só as rotas de boletos. As do Actuator
+ficam na seção recolhida **Infra / Actuator**. O Spring Security recusa uma
+requisição antes de identificar a rota, por isso as respostas `401` e `403` são
+registradas com `uri="UNKNOWN"`. O painel **Denied Requests (401/403)** mostra
+essas recusas em toda a aplicação, sem separar por rota.
+
+No mesmo dashboard, a seção **HikariCP / Connection Pool** mostra a
 ocupação, a fila e a taxa de timeouts por instância e pool. Compare o tempo de
 aquisição, que mede quanto se espera para obter uma conexão, com o tempo de
 uso, que mede por quanto tempo ela fica em posse da aplicação. Os painéis

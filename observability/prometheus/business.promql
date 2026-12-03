@@ -19,6 +19,14 @@ histogram_quantile(
   )
 )
 
+# Banco do Brasil slip rendering duration p95
+histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(bpl_slip_render_seconds_bucket{job="boleto-payment-lab"}[5m])
+  )
+)
+
 # Outbox backlog
 bpl_outbox_pending{job="boleto-payment-lab"}
 

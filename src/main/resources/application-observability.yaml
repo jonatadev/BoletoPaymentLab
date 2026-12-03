@@ -16,3 +16,4 @@ management:
         http.server.requests: true
         bpl.issuance: true
         bpl.pdf.render: true
+        bpl.slip.render: true

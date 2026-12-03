@@ -39,7 +39,10 @@
       "datasource": {"type": "prometheus", "uid": "$datasource"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "linear", "lineWidth": 1, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "s"}, "overrides": []},
       "options": {"legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-      "targets": [{"datasource": {"type": "prometheus", "uid": "$datasource"}, "editorMode": "code", "expr": "histogram_quantile(0.95, sum by (le) (rate(bpl_pdf_render_seconds_bucket{job=\"boleto-payment-lab\"}[5m])))", "legendFormat": "p95 PDF", "range": true, "refId": "A"}]
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "$datasource"}, "editorMode": "code", "expr": "histogram_quantile(0.95, sum by (le) (rate(bpl_pdf_render_seconds_bucket{job=\"boleto-payment-lab\"}[5m])))", "legendFormat": "p95 PDF", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "$datasource"}, "editorMode": "code", "expr": "histogram_quantile(0.95, sum by (le) (rate(bpl_slip_render_seconds_bucket{job=\"boleto-payment-lab\"}[5m])))", "legendFormat": "p95 BB slip", "range": true, "refId": "B"}
+      ]
     },
     {
       "type": "stat",
