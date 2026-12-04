@@ -1,5 +1,6 @@
 ---
 title: Registro de decisões
+description: Lista das decisões arquiteturais do projeto, com a situação de cada uma.
 slug: /decisoes
 ---
 

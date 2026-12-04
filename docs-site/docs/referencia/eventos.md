@@ -1,5 +1,6 @@
 ---
 title: Kafka e Transactional Outbox
+description: Contrato dos eventos Kafka, publicação pelo Outbox, retentativas, DLT e reprocessamento.
 ---
 
 O tópico padrão é `boleto.lifecycle.v1`. A aplicação publica um registro

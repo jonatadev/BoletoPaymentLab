@@ -1,5 +1,6 @@
 ---
 title: ADR 002 · Idempotência no PostgreSQL
+description: Por que a emissão idempotente usa restrição única e advisory lock no PostgreSQL.
 ---
 
 **Situação:** confirmada no código.

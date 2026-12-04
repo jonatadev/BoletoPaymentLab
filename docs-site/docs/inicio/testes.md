@@ -1,5 +1,6 @@
 ---
 title: Testes e validação
+description: Comandos para executar os testes, gerar a cobertura e validar mudanças no portal.
 ---
 
 ## Executar com Java 25

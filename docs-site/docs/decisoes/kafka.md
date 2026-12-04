@@ -1,5 +1,6 @@
 ---
 title: ADR 008 — Segurança do Kafka
+description: Por que o Kafka do laboratório usa SCRAM sobre TLS, mTLS e ACLs.
 ---
 
 O Kafka 4.2.2 permanece em KRaft no laboratório. Aplicação e UI usam

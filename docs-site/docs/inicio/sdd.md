@@ -1,5 +1,6 @@
 ---
 title: Especificações e rastreabilidade
+description: Onde ficam requisitos, casos de uso e cenários de aceitação, e como ligá-los a testes e documentação.
 ---
 
 As especificações do repositório registram requisitos, regras, fluxos e

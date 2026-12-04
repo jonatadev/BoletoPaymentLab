@@ -1,5 +1,6 @@
 ---
 title: Regras de negócio e ciclo de vida
+description: Regras de emissão, estados do boleto, transições permitidas e geração dos PDFs educacionais.
 ---
 
 ## Emissão e documento

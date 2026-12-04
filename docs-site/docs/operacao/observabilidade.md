@@ -1,5 +1,6 @@
 ---
 title: Logs, métricas e traces
+description: Como correlacionar logs, métricas e traces no Jaeger local e no Grafana Cloud.
 ---
 
 A aplicação registra logs estruturados em JSON no formato ECS. Requisições

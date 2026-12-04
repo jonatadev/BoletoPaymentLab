@@ -1,6 +1,7 @@
 ---
 sidebar_position: 6
 title: Integração de IA — servidor MCP PostgreSQL
+description: Como executar o servidor MCP opcional que consulta indicadores agregados do PostgreSQL.
 ---
 
 O módulo opcional `boleto-analytics-mcp` expõe consultas analíticas **somente

@@ -1,5 +1,6 @@
 ---
 title: Roadmap
+description: Propostas em avaliação e lacunas conhecidas do Boleto Payment Lab.
 ---
 
 Os itens abaixo são propostas ou lacunas conhecidas. A API e os eventos

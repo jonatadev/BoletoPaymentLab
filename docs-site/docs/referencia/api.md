@@ -1,5 +1,6 @@
 ---
-title: API Reference — Boleto Payment Lab
+title: API REST
+description: Rotas, escopos, exemplos de requisição e formato de erro da API REST de boletos.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

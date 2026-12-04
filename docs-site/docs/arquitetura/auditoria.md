@@ -1,3 +1,7 @@
+---
+description: Como o laboratório registra estado atual, revisões técnicas com Envers e eventos de negócio, e como consultar cada histórico.
+---
+
 # Auditoria e Histórico de Entidades
 
 O boleto mantém três registros complementares. A aplicação grava o estado atual, o histórico técnico e o evento de negócio na mesma transação quando uma emissão ou transição é confirmada. O relay publica o evento depois do commit.

@@ -1,5 +1,6 @@
 ---
 title: Arquitetura de testes e qualidade
+description: Estratégia de testes unitários e de integração, com isolamento por Testcontainers.
 sidebar_position: 4
 ---
 

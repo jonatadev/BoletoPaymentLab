@@ -1,5 +1,6 @@
 ---
 title: Infraestrutura Docker
+description: Arquivos, perfis, portas e volumes do ambiente Docker Compose do laboratório.
 ---
 
 Todo o ambiente local pertence a um único projeto Compose,

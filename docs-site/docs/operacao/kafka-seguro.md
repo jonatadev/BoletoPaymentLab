@@ -1,5 +1,6 @@
 ---
 title: Segurança do Kafka
+description: Identidades, certificados, ACLs e diagnóstico do Kafka local.
 ---
 
 O laboratório usa Kafka 4.2.2 em KRaft. A API, o relay do outbox e o

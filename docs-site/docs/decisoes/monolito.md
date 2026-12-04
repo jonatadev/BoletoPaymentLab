@@ -1,5 +1,6 @@
 ---
 title: ADR 001 · Monólito modular
+description: Por que emissão, ciclo de vida e auditoria ficam em uma única aplicação Spring Boot.
 ---
 
 **Situação:** confirmada no código.
