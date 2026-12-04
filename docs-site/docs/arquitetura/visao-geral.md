@@ -1,5 +1,6 @@
 ---
 title: Arquitetura e pacotes
+description: Contexto, componentes, pacotes Java e limites transacionais do monólito modular.
 ---
 
 O Boleto Payment Lab é uma aplicação Spring Boot 4.2.0 com Java 25, organizada

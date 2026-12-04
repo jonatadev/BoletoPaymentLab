@@ -1,5 +1,7 @@
 import type {Config} from '@docusaurus/types';
 
+const repository = 'https://github.com/jonatadev/BoletoPaymentLab';
+
 const config: Config = {
   title: 'Boleto Payment Lab',
   tagline: 'Documentação técnica do laboratório educacional de boletos',
@@ -12,6 +14,7 @@ const config: Config = {
   noIndex: false,
   clientModules: ['./src/mermaid-transitions.js'],
   onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
   i18n: {
     defaultLocale: 'pt-BR',
     locales: ['pt-BR'],
@@ -40,6 +43,8 @@ const config: Config = {
         docs: {
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
+          editUrl: `${repository}/edit/main/docs-site/`,
+          showLastUpdateTime: true,
         },
         blog: false,
         theme: {customCss: './src/css/custom.css'},
@@ -47,7 +52,9 @@ const config: Config = {
     ],
   ],
   themeConfig: {
+    image: 'img/social-card.png',
     colorMode: {respectPrefersColorScheme: true},
+    prism: {additionalLanguages: ['bash', 'http', 'java', 'json', 'powershell', 'sql']},
     navbar: {
       title: 'Boleto Payment Lab',
       items: [
@@ -56,6 +63,7 @@ const config: Config = {
         {to: '/referencia/api', label: 'API REST', position: 'left'},
         {to: '/operacao/observabilidade', label: 'Operação', position: 'left'},
         {to: '/roadmap', label: 'Roadmap', position: 'right'},
+        {href: repository, label: 'GitHub', position: 'right'},
       ],
     },
     footer: {
@@ -67,6 +75,14 @@ const config: Config = {
             {label: 'Visão geral', to: '/'},
             {label: 'Executar o laboratório', to: '/inicio/executar'},
             {label: 'Decisões arquiteturais', to: '/decisoes'},
+          ],
+        },
+        {
+          title: 'Projeto',
+          items: [
+            {label: 'Repositório no GitHub', href: repository},
+            {label: 'Especificações', href: `${repository}/tree/main/specs`},
+            {label: 'Roadmap', to: '/roadmap'},
           ],
         },
       ],

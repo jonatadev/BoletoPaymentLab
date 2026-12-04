@@ -1,5 +1,6 @@
 ---
 title: Executar o laboratório
+description: Passo a passo para subir a infraestrutura, iniciar a API e fazer as primeiras requisições.
 ---
 
 ## Pré-requisitos

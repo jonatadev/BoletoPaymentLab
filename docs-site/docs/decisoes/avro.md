@@ -1,5 +1,6 @@
 ---
 title: ADR 005 · Avaliar Avro
+description: Proposta de avaliar Avro e Schema Registry para os eventos, com as questões ainda abertas.
 ---
 
 **Situação:** proposta. O contrato vigente continua JSON.

@@ -1,5 +1,6 @@
 ---
 title: Segurança e autenticação
+description: Clientes Keycloak, validação de JWT, escopos por rota e verificações de segurança no GitHub.
 ---
 
 O Spring Security funciona como OAuth2 Resource Server sem sessão.

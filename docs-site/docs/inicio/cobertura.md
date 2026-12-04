@@ -1,5 +1,6 @@
 ---
 title: Qualidade e cobertura
+description: Como medir a cobertura com JaCoCo e Codecov e verificar a formatação do código Java.
 ---
 
 ## O que a cobertura mede

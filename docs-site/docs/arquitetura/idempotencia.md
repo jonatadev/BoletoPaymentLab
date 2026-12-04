@@ -1,5 +1,6 @@
 ---
 title: Idempotência e concorrência
+description: Como o Idempotency-Key trata repetições, conflitos e requisições concorrentes na emissão de boletos.
 ---
 
 O `POST /api/v1/boletos` requer exatamente um `Idempotency-Key`. Seu escopo

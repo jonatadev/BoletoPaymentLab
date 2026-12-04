@@ -1,5 +1,6 @@
 ---
 title: ADR 006 · Fronteiras dos casos de uso
+description: Como os casos de uso de emissão, consulta, PDF e eventos foram separados.
 ---
 
 ## Contexto

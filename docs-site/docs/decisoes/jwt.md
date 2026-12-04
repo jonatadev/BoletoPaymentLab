@@ -1,5 +1,6 @@
 ---
 title: ADR 004 · JWT e escopos
+description: Por que a API valida JWT como OAuth2 Resource Server e exige um escopo por operação.
 ---
 
 **Situação:** confirmada no código e no realm local.

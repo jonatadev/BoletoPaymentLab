@@ -1,5 +1,6 @@
 ---
 title: ADR 003 · Transactional Outbox
+description: Por que os eventos passam pelo Transactional Outbox antes de chegar ao Kafka.
 ---
 
 **Situação:** confirmada no código.

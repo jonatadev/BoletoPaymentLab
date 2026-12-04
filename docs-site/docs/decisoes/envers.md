@@ -1,3 +1,7 @@
+---
+description: Por que o laboratório versiona somente o boleto com Envers e quais alternativas foram descartadas.
+---
+
 # Adoção seletiva do Hibernate Envers
 
 ## Contexto

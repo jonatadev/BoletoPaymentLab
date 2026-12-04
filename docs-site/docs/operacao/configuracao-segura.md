@@ -1,5 +1,6 @@
 ---
 title: Configuração segura
+description: Como manter credenciais fora do Git no ambiente local e no CI, e os limites para produção.
 ---
 
 ## Ambiente local
