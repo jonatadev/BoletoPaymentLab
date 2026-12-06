@@ -1,45 +1,63 @@
-/* Color and spacing stay on the Infima theme tokens so both modes inherit them. */
+/* Orange and navy palette. Color and spacing stay on the Infima theme tokens
+   so both modes inherit them. Light-mode orange is darkened to keep text
+   contrast at WCAG AA; the bright orange is reserved for accents on navy. */
 :root {
-  --ifm-color-primary: #0d5f6b;
-  --ifm-color-primary-dark: #0b5560;
-  --ifm-color-primary-darker: #0a505b;
-  --ifm-color-primary-darkest: #08424a;
-  --ifm-color-primary-light: #126d7a;
-  --ifm-color-primary-lighter: #137582;
-  --ifm-color-primary-lightest: #188999;
-  --ifm-background-color: #f9fbfc;
-  --ifm-navbar-background-color: #fff;
-  --ifm-navbar-shadow: 0 1px 0 #dbe5e9;
-  --ifm-heading-color: #152a39;
+  --ifm-color-primary: #a84800;
+  --ifm-color-primary-dark: #974100;
+  --ifm-color-primary-darker: #8f3d00;
+  --ifm-color-primary-darkest: #763200;
+  --ifm-color-primary-light: #b94f00;
+  --ifm-color-primary-lighter: #c25300;
+  --ifm-color-primary-lightest: #dc5f00;
+  --ifm-background-color: #fafafa;
+  --ifm-navbar-shadow: 0 2px 0 #ff9900;
+  --ifm-heading-color: #131921;
+  --ifm-font-color-base: #0f1111;
   --ifm-font-family-base: "Segoe UI", system-ui, sans-serif;
   --ifm-font-size-base: 16px;
   --ifm-code-font-size: 90%;
+  --bpl-navy: #131921;
+  --bpl-navy-light: #232f3e;
+  --bpl-orange: #ff9900;
   --bpl-panel: #fff;
-  --bpl-border: #d9e5e9;
-  --bpl-banner-start: #e7f5f4;
-  --bpl-banner-end: #eaf0fa;
-  --bpl-text-muted: #405767;
+  --bpl-border: #d5d9d9;
+  --bpl-banner-start: #fff3e0;
+  --bpl-banner-end: #e9eef4;
+  --bpl-text-muted: #4a5561;
   --bpl-button-label: #fff;
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #75dcd6;
-  --ifm-color-primary-dark: #5acbc5;
-  --ifm-color-primary-darker: #54c5bf;
-  --ifm-color-primary-darkest: #439f9c;
-  --ifm-color-primary-light: #8ce4df;
-  --ifm-color-primary-lighter: #99e8e3;
-  --ifm-color-primary-lightest: #b0f1eb;
-  --ifm-background-color: #111b24;
-  --ifm-navbar-background-color: #14212c;
-  --ifm-navbar-shadow: 0 1px 0 #2b3c48;
-  --ifm-heading-color: #eef7fa;
-  --bpl-panel: #16242f;
-  --bpl-border: #2c4653;
-  --bpl-banner-start: #15343a;
-  --bpl-banner-end: #202f49;
-  --bpl-text-muted: #beced6;
-  --bpl-button-label: #10242b;
+  --ifm-color-primary: #ff9900;
+  --ifm-color-primary-dark: #e68a00;
+  --ifm-color-primary-darker: #d98200;
+  --ifm-color-primary-darkest: #b36b00;
+  --ifm-color-primary-light: #ffa31a;
+  --ifm-color-primary-lighter: #ffa826;
+  --ifm-color-primary-lightest: #ffb84d;
+  --ifm-background-color: #0d1218;
+  --ifm-font-color-base: #e7ebef;
+  --ifm-heading-color: #f5f7f9;
+  --bpl-panel: #131921;
+  --bpl-border: #2d3a4a;
+  --bpl-banner-start: #2a1d0a;
+  --bpl-banner-end: #1a2533;
+  --bpl-text-muted: #b8c2cc;
+  --bpl-button-label: #131921;
+}
+
+/* Navy bars in both modes, with the orange accent on hover and active links. */
+.navbar--dark {
+  --ifm-color-primary: var(--bpl-orange);
+  --ifm-menu-color-active: var(--bpl-orange);
+  --ifm-navbar-background-color: var(--bpl-navy);
+  --ifm-navbar-link-color: #fff;
+  --ifm-navbar-link-hover-color: var(--bpl-orange);
+}
+.navbar--dark .navbar__link--active { color: var(--bpl-orange); }
+.footer--dark {
+  --ifm-footer-background-color: var(--bpl-navy-light);
+  --ifm-footer-link-hover-color: var(--bpl-orange);
 }
 
 .navbar__title {
@@ -72,10 +90,11 @@
 }
 
 .bpl-intro .button {
-  color: var(--bpl-button-label);
   margin-top: 0.35rem;
   white-space: normal;
 }
+
+.bpl-intro .button--primary { color: var(--bpl-button-label); }
 
 .bpl-intro .button p {
   color: inherit;

@@ -56,6 +56,7 @@ const config: Config = {
     colorMode: {respectPrefersColorScheme: true},
     prism: {additionalLanguages: ['bash', 'http', 'java', 'json', 'powershell', 'sql']},
     navbar: {
+      style: 'dark',
       title: 'Boleto Payment Lab',
       items: [
         {to: '/inicio/executar', label: 'Começar', position: 'left'},
