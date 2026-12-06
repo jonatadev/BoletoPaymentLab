@@ -1,0 +1,28 @@
+$kind: http-request
+name: Requisição tools/list
+description: ""
+url: http://127.0.0.1:8090/mcp
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2025-03-26
+  Mcp-Session-Id: "{{mcpSessionId}}"
+body:
+  type: json
+  content: "{\r
+
+    \    \"jsonrpc\": \"2.0\",\r
+
+    \    \"id\": 2,\r
+
+    \    \"method\": \"tools/list\",\r
+
+    \    \"params\": {}\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{analyticsToken}}"
+order: 25000

@@ -1,0 +1,51 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8090/mcp
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json, text/event-stream
+body:
+  type: json
+  content: "{\r
+
+    \    \"jsonrpc\": \"2.0\",\r
+
+    \    \"id\": 1,\r
+
+    \    \"method\": \"initialize\",\r
+
+    \    \"params\": {\r
+
+    \        \"protocolVersion\": \"2025-03-26\",\r
+
+    \        \"capabilities\": {},\r
+
+    \        \"clientInfo\": {\r
+
+    \            \"name\": \"postman-mcp-test\",\r
+
+    \            \"version\": \"1.0\"\r
+
+    \        }\r
+
+    \    }\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{analyticsToken}}"
+scripts:
+  - type: afterResponse
+    code: "const sessionId = pm.response.headers.get(\"Mcp-Session-Id\");\r
+
+      \r
+
+      if (sessionId) {\r
+
+      \    pm.environment.set(\"mcpSessionId\", sessionId);\r
+
+      }"
+    language: text/javascript
+order: 24000
