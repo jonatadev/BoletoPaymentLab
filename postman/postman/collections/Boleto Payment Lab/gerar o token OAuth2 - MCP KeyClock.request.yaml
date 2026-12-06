@@ -1,0 +1,17 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8180/realms/boleto-lab/protocol/openid-connect/token
+method: POST
+body:
+  type: urlencoded
+  content:
+    grant_type: client_credentials
+    client_id: boleto-analytics
+    client_secret: "{{analyticsClientSecret}}"
+scripts:
+  - type: afterResponse
+    code: "const data = pm.response.json();\r
+
+      pm.environment.set(\"analyticsToken\", data.access_token);"
+    language: text/javascript
+order: 23000

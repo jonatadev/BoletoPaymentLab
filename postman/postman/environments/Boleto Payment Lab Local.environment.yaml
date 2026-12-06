@@ -1,0 +1,36 @@
+name: Boleto Payment Lab Local
+values:
+  - key: baseUrl
+    value: 'http://127.0.0.1:8080'
+  - key: customerId
+    value: customer-demo-001
+  - key: boletoId
+    value: ''
+  - key: idempotencyKey
+    value: ''
+  - key: nonexistentBoletoId
+    value: 00000000-0000-4000-8000-000000000000
+  - key: oidcIssuer
+    value: 'http://127.0.0.1:8180/realms/boleto-lab'
+  - key: issuerClientSecret
+    value: ''
+  - key: issuerToken
+    secret: true
+  - key: readerClientSecret
+    value: ''
+  - key: readerToken
+    secret: true
+  - key: operatorClientSecret
+    value: ''
+  - key: operatorToken
+    secret: true
+  - key: metricsClientSecret
+    value: ''
+  - key: metricsToken
+    value: ''
+  - key: analyticsToken
+    secret: true
+  - key: analyticsClientSecret
+    value: ''
+  - key: mcpSessionId
+    value: ''
