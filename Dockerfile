@@ -1,4 +1,4 @@
-FROM gradle:9.9.1-jdk25 AS build
+FROM gradle:9.9.3-jdk25 AS build
 
 WORKDIR /workspace
 COPY . .
